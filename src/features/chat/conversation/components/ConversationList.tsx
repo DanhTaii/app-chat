@@ -386,7 +386,7 @@ function ConversationList() {
                 </div>
 
                 <div className="conversation-list__search-box">
-                    <img className="conversation-list__search-icon" src="/src/shared/assets/search.svg" alt="Search"/>
+                    <i className="fa-solid fa-magnifying-glass conversation-list__search-icon" aria-hidden="true"></i>
                     <input type="search" className="conversation-list__search" aria-label={t("conversation.search.placeholder")}
                         placeholder={t("conversation.search.placeholder")} value={searchKeyword}
                         onChange={(event) => setSearchKeyword(event.target.value)}/>
@@ -420,6 +420,10 @@ function ConversationList() {
 
                 {isLoggedIn && !loading && !error && trimmedKeyword !== "" && filteredConversations.length === 0 && searchCheckStatus === "user_found" && (
                     <li>
+                        <div className="conversation-list__not-found-box">
+                            <p className="conversation-list__not-found-text">{t("conversation.search.notFoundNotice")}</p>
+                            <span className="conversation-list__suggest-label">{t("conversation.search.suggestNewFriend")}</span>
+                        </div>
                         <div className="conversation-list__item conversation-list__item--quick-room">
                             <div className="conversation-list__avatar conversation-list__avatar--primary">
                                 <span>{getInitials(trimmedKeyword)}</span>
@@ -439,12 +443,18 @@ function ConversationList() {
 
                 {isLoggedIn && !loading && !error && trimmedKeyword !== "" && filteredConversations.length === 0 && (searchCheckStatus === "room_found" || searchCheckStatus === "not_found") && (
                     <li>
+                        <div className="conversation-list__not-found-box">
+                            <p className="conversation-list__not-found-text">{t("conversation.search.notFoundNotice")}</p>
+                            <span className="conversation-list__suggest-label">
+                                {t(searchCheckStatus === "room_found" ? "conversation.search.suggestJoinGroup" : "conversation.search.suggestCreateGroup")}
+                            </span>
+                        </div>
                         <div className="conversation-list__item conversation-list__item--quick-room">
                             <div className="conversation-list__avatar conversation-list__avatar--group">
                                 <img className="conversation-list__avatar-icon" src={groupIcon} alt={trimmedKeyword} />
                             </div>
                             <div className="conversation-list__text">
-                                <span className="conversation-list__name conversation-list__name--bold">{trimmedKeyword}</span>
+                                <span className="conversation-list__name">{trimmedKeyword}</span>
                                 <span className={quickRoomError ? "conversation-list__last conversation-list__last--error" : "conversation-list__last"}>
                                     {quickRoomError || typeLabels.group}
                                 </span>
@@ -480,7 +490,7 @@ function ConversationList() {
                                     </div>
 
                                     <div className="conversation-list__text">
-                                      <span className={`conversation-list__name ${isSelected || item.unreadCount || item.isGroup ? "conversation-list__name--bold" : ""}`}>
+                                      <span className={`conversation-list__name ${isSelected || item.unreadCount ? "conversation-list__name--bold" : ""}`}>
                                         {item.name}
                                       </span>
                                       <span className="conversation-list__last">
