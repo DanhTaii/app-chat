@@ -12,7 +12,8 @@
       }
     },
     "status": {
-      "active": "Đang hoạt động"
+      "active": "Đang hoạt động",
+      "offline": "Ngoại tuyến"
     }
   }
 }

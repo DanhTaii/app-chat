@@ -12,7 +12,8 @@
       }
     },
     "status": {
-      "active": "Active"
+      "active": "Active",
+      "offline": "Offline"
     }
   }
 }

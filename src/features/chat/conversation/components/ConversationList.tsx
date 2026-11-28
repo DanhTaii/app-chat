@@ -2,10 +2,10 @@ import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import "./ConversationList.scss";
 import { useAppDispatch, useAppSelector } from "@/app/store/hooks";
-import chatSocket from "@/shared/services/socket/socketService";
+import chatSocket, { type SocketResponse } from "@/shared/services/socket/socketService";
 import {getUserList, checkUserOnline, checkUserExist, createRoom, joinRoom} from "@/features/chat/conversation/api/conversationApi";
 import type { ApiConversationItem, RoomModalMode } from "@/features/chat/conversation/types/conversation";
-import {setConversations, selectConversation, setUserOnlineStatus, addConversation} from "@/features/chat/conversation/store/conversationSlice";
+import {setConversations, selectConversation, setUserOnlineStatus, addConversation, receiveIncomingConversation} from "@/features/chat/conversation/store/conversationSlice";
 import groupIcon from "@/shared/assets/group.svg";
 import RoomModal from "@/features/chat/conversation/components/room-modal/RoomModal.tsx";
 
@@ -89,16 +89,19 @@ const CONVERSATION_FILTERS: readonly ConversationFilter[] = ["all", "direct", "g
 function mapApiToConversationItem(
     item: ApiConversationItem,
     onlineUsers: Record<string, boolean>,
+    unreadCounts: Record<string, number>,
     typeLabels: { direct: string; group: string }
 ): ConversationItem {
     const isDirect = item.type === 0;
+    const key = `${item.type}-${item.name}`;
     return {
-        id: `${item.type}-${item.name}`,
+        id: key,
         name: item.name,
         type: item.type,
         initials: getInitials(item.name),
         lastMessage: item.type === 1 ? typeLabels.group : typeLabels.direct,
         time: formatActionTime(item.actionTime),
+        unreadCount: unreadCounts[key] || undefined,
         online: isDirect ? Boolean(onlineUsers[item.name]) : false,
         isGroup: item.type === 1,
         variant: "primary",
@@ -117,6 +120,7 @@ function ConversationList() {
     const [error, setError] = useState<string | null>(null);
     const [searchKeyword, setSearchKeyword] = useState<string>("");
     const onlineUsers = useAppSelector((state) => state.conversation.onlineUsers);
+    const unreadCounts = useAppSelector((state) => state.conversation.unreadCounts);
     const [isRoomModalOpen, setIsRoomModalOpen] = useState<boolean>(false);
     const [searchCheckStatus, setSearchCheckStatus] = useState<"idle" | "checking" | "user_found" | "room_found" | "not_found">("idle");
     const [quickRoomLoading, setQuickRoomLoading] = useState<"join" | "create" | null>(null);
@@ -186,13 +190,42 @@ function ConversationList() {
         };
     }, [apiConversations, dispatch, isLoggedIn]);
 
+    useEffect(() => {
+        if (!isLoggedIn) return;
+
+        const handleIncomingChat = (response: SocketResponse<{ name?: string; to?: string; type?: number }>) => {
+            if (response.status !== "success" || !response.data) return;
+            const { name: senderName, to: targetName, type: rawType } = response.data;
+            const type: 0 | 1 = rawType === 1 ? 1 : 0;
+
+            if (type === 0) {
+                if (!senderName) return;
+                const partnerName =
+                    username && senderName.toLowerCase() === username.toLowerCase()
+                        ? targetName
+                        : senderName;
+                if (!partnerName) return;
+                dispatch(receiveIncomingConversation({ name: partnerName, type: 0 }));
+                dispatch(setUserOnlineStatus({ name: partnerName, online: true }));
+            } else {
+                if (!targetName) return;
+                dispatch(receiveIncomingConversation({ name: targetName, type: 1 }));
+            }
+        };
+
+        chatSocket.subscribeReceiveMessage("SEND_CHAT", handleIncomingChat);
+        return () => {
+            chatSocket.unsubscribeReceiveMessage("SEND_CHAT", handleIncomingChat);
+        };
+    }, [dispatch, isLoggedIn, username]);
+
     const typeLabels = {
         direct: t("conversation.itemType.direct"),
         group: t("conversation.itemType.group"),
     };
 
     const conversationItems = apiConversations.map((item) =>
-        mapApiToConversationItem(item, onlineUsers, typeLabels)
+        mapApiToConversationItem(item, onlineUsers, unreadCounts, typeLabels)
     );
 
     const normalizedKeyword = searchKeyword.trim().toLowerCase();

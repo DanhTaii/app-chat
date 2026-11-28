@@ -10,12 +10,14 @@ interface ConversationState {
     conversations: ApiConversationItem[];
     selectedConversation: SelectedConversation | null;
     onlineUsers: Record<string, boolean>;
+    unreadCounts: Record<string, number>;
 }
 
 const initialState: ConversationState = {
     conversations: [],
     selectedConversation: null,
-    onlineUsers: {}
+    onlineUsers: {},
+    unreadCounts: {}
 };
 
 function formatCurrentActionTime(): string {
@@ -33,6 +35,7 @@ const conversationSlice = createSlice({
         },
         selectConversation: (state, action: PayloadAction<SelectedConversation>) => {
             state.selectedConversation = action.payload;
+            delete state.unreadCounts[`${action.payload.type}-${action.payload.name}`];
         },
         setUserOnlineStatus: (
             state,
@@ -63,6 +66,38 @@ const conversationSlice = createSlice({
                 name: action.payload.name,
                 type: action.payload.type,
             };
+            delete state.unreadCounts[`${action.payload.type}-${action.payload.name}`];
+        },
+        receiveIncomingConversation: (
+            state,
+            action: PayloadAction<{ name: string; type: 0 | 1; actionTime?: string }>
+        ) => {
+            const actionTime = action.payload.actionTime ?? formatCurrentActionTime();
+            const existingIndex = state.conversations.findIndex(
+                (item) =>
+                    item.name === action.payload.name &&
+                    item.type === action.payload.type
+            );
+            if (existingIndex !== -1) {
+                const [existingItem] = state.conversations.splice(existingIndex, 1);
+                existingItem.actionTime = actionTime;
+                state.conversations.unshift(existingItem);
+            } else {
+                state.conversations.unshift({
+                    name: action.payload.name,
+                    type: action.payload.type,
+                    actionTime,
+                });
+            }
+
+            const isCurrentlySelected =
+                state.selectedConversation?.name === action.payload.name &&
+                state.selectedConversation?.type === action.payload.type;
+
+            if (!isCurrentlySelected) {
+                const key = `${action.payload.type}-${action.payload.name}`;
+                state.unreadCounts[key] = (state.unreadCounts[key] ?? 0) + 1;
+            }
         },
         removeConversation: (
             state,
@@ -72,6 +107,7 @@ const conversationSlice = createSlice({
                 (item) =>
                     !(item.name === action.payload.name && item.type === action.payload.type)
             );
+            delete state.unreadCounts[`${action.payload.type}-${action.payload.name}`];
             if (
                 state.selectedConversation?.name === action.payload.name &&
                 state.selectedConversation?.type === action.payload.type
@@ -85,5 +121,5 @@ const conversationSlice = createSlice({
     }
 });
 
-export const { setConversations, selectConversation, setUserOnlineStatus, addConversation, removeConversation } = conversationSlice.actions;
+export const { setConversations, selectConversation, setUserOnlineStatus, addConversation, receiveIncomingConversation, removeConversation } = conversationSlice.actions;
 export default conversationSlice.reducer;
