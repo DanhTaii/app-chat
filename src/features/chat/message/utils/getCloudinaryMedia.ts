@@ -12,7 +12,8 @@ export function getCloudinaryMedia(message: string): UploadedMedia | null {
         const kind = segments[1];
         if (kind !== "image" && kind !== "video" && kind !== "raw") return null;
 
-        const name = segments.at(-1) || "noname";
+        const pathName = segments.at(-1) || "noname";
+        const name = new URLSearchParams(mediaUrl.hash.slice(1)).get("filename") || pathName;
         const format = name.includes(".") ? name.split(".").pop() || "" : "";
         return {url: mediaUrl.toString(), kind: kind === "raw" ? "file" : kind, name, format, resourceType: kind};
     } catch {

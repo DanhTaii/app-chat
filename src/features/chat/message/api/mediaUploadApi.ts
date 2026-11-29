@@ -51,6 +51,7 @@ export async function uploadMedia(file: File): Promise<UploadedMedia> {
     const formData = new FormData();
     formData.append("file", file);
     formData.append("upload_preset", uploadPreset);
+    formData.append("filename", file.name);
 
     let response: Response;
     try {
