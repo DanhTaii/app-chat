@@ -18,7 +18,9 @@
       "file": "Tệp"
     },
     "empty": {
-      "filtered": "Không có mục nào trong danh mục này."
+      "filtered": "Không có mục nào trong danh mục này",
+      "files": "Chưa có tệp đính kèm trong cuộc hội thoại này",
+      "image-video": "Chưa có ảnh hay video trong cuộc hội thoại này"
     },
     "error": {
       "leave-owner": "Chủ nhóm không thể tự rời khỏi nhóm.",

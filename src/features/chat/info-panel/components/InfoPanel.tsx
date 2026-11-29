@@ -12,7 +12,10 @@ import MediaTile from "./MediaTile.tsx";
 export default function InfoPanel({mediaMessages}: {mediaMessages: UploadedMedia[]}) {
     const {t} = useTranslation("infoPanel");
     const [showAllMedia, setShowAllMedia] = useState(false);
-    const latestMediaMessages = mediaMessages.slice(0, 6);
+    const imageVideoMessages = mediaMessages.filter(media => media.kind === "image" || media.kind === "video");
+    const fileMessages = mediaMessages.filter(media => media.kind === "file");
+    const latestImageVideoMessages = imageVideoMessages.slice(0, 6);
+    const latestFiles = fileMessages.slice(0, 3);
     const dispatch = useAppDispatch();
     const selectedConversation = useAppSelector((state) => state.conversation.selectedConversation);
     const [leaving, setLeaving] = useState(false);
@@ -47,6 +50,11 @@ export default function InfoPanel({mediaMessages}: {mediaMessages: UploadedMedia
         } finally {
             setLeaving(false);
         }
+    };
+
+    const handleViewAllFiles = () => {
+        setMediaFilter("file");
+        setShowAllMedia(true);
     };
 
     return (
@@ -102,18 +110,21 @@ export default function InfoPanel({mediaMessages}: {mediaMessages: UploadedMedia
                     <div className="resource__image">
                          <div className="title">{t("info-panel.title.image-video")}</div>
 
-                        {latestMediaMessages.length > 0 ? (
+                        {latestImageVideoMessages.length > 0 ? (
                             <div className="resource__media-list">
-                                {latestMediaMessages.map(media => <MediaTile key={media.url} media={media} />)}
+                                {latestImageVideoMessages.map(media => <MediaTile key={media.url} media={media} />)}
                             </div>
                         ) : (
-                            <p className="resource__media-empty">{t("info-panel.empty.image-video", {defaultValue: "Không có hình ảnh hay video trong cuộc trò chuyện này"})}</p>
+                            <p className="resource__media-empty">{t("info-panel.empty.image-video")}</p>
                         )}
-                        {mediaMessages.length > 0 && (
+                        {imageVideoMessages.length > 0 && (
                             <Button
                                 variant="primary"
                                 className="btn"
-                                onClick={() => setShowAllMedia(true)}
+                                onClick={() => {
+                                    setMediaFilter("image");
+                                    setShowAllMedia(true);
+                                }}
                             >
                                 {t("info-panel.button.watch-all")}
                             </Button>
@@ -124,6 +135,18 @@ export default function InfoPanel({mediaMessages}: {mediaMessages: UploadedMedia
 
                     <div className="resource__image">
                         <div className="title">{t("info-panel.title.file")}</div>
+                        {latestFiles.length > 0 ? (
+                            <div className="resource__file-list">
+                                {latestFiles.map(media => <MediaTile key={media.url} media={media} layout="list" />)}
+                            </div>
+                        ) : (
+                            <p className="resource__media-empty">{t("info-panel.empty.files")}</p>
+                        )}
+                        {fileMessages.length > 0 && (
+                            <Button variant="primary" className="btn" onClick={handleViewAllFiles}>
+                                {t("info-panel.button.watch-all")}
+                            </Button>
+                        )}
                     </div>
 
                     {isGroup && (
