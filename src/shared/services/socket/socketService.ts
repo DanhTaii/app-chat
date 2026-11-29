@@ -51,6 +51,15 @@ class SocketService {
             this.socket.onclose = () => {
                 console.log("WebSocket Disconnected !")
                 this.socket = null;
+
+                // khi socket đóng mà session còn lưu
+                // xóa session r về trang login
+                const sessionKey = "session_key";
+                if (window.localStorage.getItem(sessionKey)) {
+                    window.localStorage.removeItem(sessionKey);
+                    window.location.replace("/login");
+                }
+
             }
 
             // @ts-ignore

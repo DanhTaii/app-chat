@@ -2,6 +2,7 @@ import type {MediaKind, UploadedMedia} from "@/features/chat/message/types.ts";
 
 const IMAGE_MAX_SIZE = 10 * 1024 * 1024; // 10MB
 const VIDEO_MAX_SIZE = 50 * 1024 * 1024; // 50MB
+const FILE_MAX_SIZE = 20 * 1024 * 1024; // 20MB
 
 // dinh dang ho tro
 const supportedTypes: Record<string, {kind: MediaKind; format: string}> = {
@@ -11,6 +12,12 @@ const supportedTypes: Record<string, {kind: MediaKind; format: string}> = {
     "image/jfif": {kind: "image", format: "jfif"},
     "video/mp4": {kind: "video", format: "mp4"},
     "video/webm": {kind: "video", format: "webm"},
+    "application/pdf": {kind: "file", format: "pdf"},
+    "application/msword": {kind: "file", format: "doc"},
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": {kind: "file", format: "docx"},
+    "application/vnd.ms-excel": {kind: "file", format: "xls"},
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {kind: "file", format: "xlsx"},
+    "text/plain": {kind: "file", format: "txt"},
 };
 
 export async function uploadMedia(file: File): Promise<UploadedMedia> {
@@ -23,22 +30,22 @@ export async function uploadMedia(file: File): Promise<UploadedMedia> {
 
     const mediaType = supportedTypes[file.type];
     if (!mediaType) {
-        throw new Error("Định dạng không được hỗ trợ. Hãy chọn JPG, JPEG, PNG, WEBP, MP4 hoặc WEBM.");
+        throw new Error("Định dạng không được hỗ trợ. Chọn ảnh, video, PDF, DOC/DOCX, XLS/XLSX hoặc TXT.");
     }
 
     const allowedExtensions = mediaType.kind === "image"
         ? ["jpg", "jpeg", "png", "webp","jfif"]
-        : ["mp4", "webm"];
+        : mediaType.kind === "video" ? ["mp4", "webm"] : ["pdf", "doc", "docx", "xls", "xlsx", "txt"];
     const extension = file.name.split(".").pop()?.toLowerCase();
     if (!extension || !allowedExtensions.includes(extension)) {
         throw new Error("Phần mở rộng tệp không khớp với định dạng được hỗ trợ.");
     }
 
-    const maxSize = mediaType.kind === "image" ? IMAGE_MAX_SIZE : VIDEO_MAX_SIZE;
+    const maxSize = mediaType.kind === "image" ? IMAGE_MAX_SIZE : mediaType.kind === "video" ? VIDEO_MAX_SIZE : FILE_MAX_SIZE;
     if (file.size > maxSize) {
         throw new Error(mediaType.kind === "image"
             ? "Ảnh vượt quá dung lượng tối đa 10 MB."
-            : "Video vượt quá dung lượng tối đa 50 MB.");
+            : mediaType.kind === "video" ? "Video vượt quá dung lượng tối đa 50 MB." : "Tệp vượt quá dung lượng tối đa 20 MB.");
     }
 
     const formData = new FormData();
@@ -47,7 +54,7 @@ export async function uploadMedia(file: File): Promise<UploadedMedia> {
 
     let response: Response;
     try {
-        response = await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(cloudName)}/auto/upload`, {
+        response = await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(cloudName)}/${mediaType.kind === "file" ? "raw" : "auto"}/upload`, {
             method: "POST",
             body: formData,
         });
@@ -70,5 +77,6 @@ export async function uploadMedia(file: File): Promise<UploadedMedia> {
         kind: mediaType.kind,
         name: file.name,
         format: result.format || extension,
+        resourceType: mediaType.kind === "file" ? "raw" : mediaType.kind,
     };
 }
