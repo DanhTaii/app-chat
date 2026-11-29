@@ -5,7 +5,11 @@
       "greeting": "Hi, {{username}}"
     },
     "search": {
-      "placeholder": "Search conversations . . ."
+      "placeholder": "Search conversations . . .",
+      "notFoundNotice": "No matching user or group found.",
+      "suggestNewFriend": "Suggested new friend:",
+      "suggestJoinGroup": "Suggested group to join:",
+      "suggestCreateGroup": "Suggested new group:"
     },
     "filter": {
       "all": "All",

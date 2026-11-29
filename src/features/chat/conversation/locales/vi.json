@@ -5,7 +5,11 @@
       "greeting": "Chào, {{username}}"
     },
     "search": {
-      "placeholder": "Tìm cuộc trò chuyện..."
+      "placeholder": "Tìm cuộc trò chuyện...",
+      "notFoundNotice": "Không tìm thấy cá nhân hay nhóm phù hợp.",
+      "suggestNewFriend": "Đề xuất bạn mới:",
+      "suggestJoinGroup": "Đề xuất tham gia nhóm:",
+      "suggestCreateGroup": "Đề xuất tạo nhóm:"
     },
     "filter": {
       "all": "Tất cả",
