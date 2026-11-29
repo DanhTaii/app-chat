@@ -10,11 +10,11 @@ export function getCloudinaryMedia(message: string): UploadedMedia | null {
         }
 
         const kind = segments[1];
-        if (kind !== "image" && kind !== "video") return null;
+        if (kind !== "image" && kind !== "video" && kind !== "raw") return null;
 
         const name = segments.at(-1) || "noname";
         const format = name.includes(".") ? name.split(".").pop() || "" : "";
-        return {url: mediaUrl.toString(), kind, name, format};
+        return {url: mediaUrl.toString(), kind: kind === "raw" ? "file" : kind, name, format, resourceType: kind};
     } catch {
         return null;
     }

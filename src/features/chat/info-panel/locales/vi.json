@@ -3,6 +3,7 @@
     "title": {
       "conversation-info": "Thông tin hội thoại",
       "image-video": "Ảnh / Video",
+      "all-media": "Ảnh, video và tệp",
       "file": "Tài liệu đính kèm"
     },
     "button": {
@@ -10,6 +11,16 @@
       "back": "Trở lại",
       "leave-room": "Rời nhóm",
       "leaving-room": "Đang rời nhóm..."
+    },
+    "filter": {
+      "image": "Ảnh",
+      "video": "Video",
+      "file": "Tệp"
+    },
+    "empty": {
+      "filtered": "Không có mục nào trong danh mục này",
+      "files": "Chưa có tệp đính kèm trong cuộc hội thoại này",
+      "image-video": "Chưa có ảnh hay video trong cuộc hội thoại này"
     },
     "error": {
       "leave-owner": "Chủ nhóm không thể tự rời khỏi nhóm.",

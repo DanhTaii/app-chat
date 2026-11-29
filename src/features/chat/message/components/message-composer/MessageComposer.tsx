@@ -61,7 +61,9 @@ export default function MessageComposer({receiverName,user,conversationType}: Me
                     <div className={"footer-toolbar__list-container"}>
                         <ul className={"footer-toolbar__list"}>
                             <li className={"footer-toolbar__item"}>
-                                <i className="fa-solid fa-paperclip"></i>
+                                <button type="button" className="media-picker-button" aria-label="Đính kèm tệp" title="Đính kèm tệp" disabled={isUploading} onClick={() => fileInputRef.current?.click()}>
+                                    <i className="fa-solid fa-paperclip"></i>
+                                </button>
                             </li>
                             <li className={"footer-toolbar__item"}>
                                 <i className="fa-regular fa-face-laugh"></i>
@@ -81,7 +83,7 @@ export default function MessageComposer({receiverName,user,conversationType}: Me
                                     ref={fileInputRef}
                                     className="media-file-input"
                                     type="file"
-                                    accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,.jpg,.jpeg,.png,.webp,.mp4,.webm"
+                                    accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/plain,.jpg,.jpeg,.png,.webp,.mp4,.webm,.pdf,.doc,.docx,.xls,.xlsx,.txt"
                                     onChange={handleFileChange}
                                     disabled={isUploading}
                                 />

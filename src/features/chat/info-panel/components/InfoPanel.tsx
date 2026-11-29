@@ -12,11 +12,18 @@ import MediaTile from "./MediaTile.tsx";
 export default function InfoPanel({mediaMessages}: {mediaMessages: UploadedMedia[]}) {
     const {t} = useTranslation("infoPanel");
     const [showAllMedia, setShowAllMedia] = useState(false);
-    const latestMediaMessages = mediaMessages.slice(0, 6);
+    const imageVideoMessages = mediaMessages.filter(media => media.kind === "image" || media.kind === "video");
+    const fileMessages = mediaMessages.filter(media => media.kind === "file");
+    const latestImageVideoMessages = imageVideoMessages.slice(0, 6);
+    const latestFiles = fileMessages.slice(0, 3);
     const dispatch = useAppDispatch();
     const selectedConversation = useAppSelector((state) => state.conversation.selectedConversation);
     const [leaving, setLeaving] = useState(false);
     const [leaveError, setLeaveError] = useState<string | null>(null);
+
+    // lọc ảnh video file trong infor panel
+    const [mediaFilter, setMediaFilter] = useState<UploadedMedia["kind"]>("image");
+    const filteredMediaMessages = mediaMessages.filter(media => media.kind === mediaFilter);
 
     const isGroup = selectedConversation?.type === 1;
     const conversationName = selectedConversation?.name || "Minh Anh";
@@ -45,6 +52,11 @@ export default function InfoPanel({mediaMessages}: {mediaMessages: UploadedMedia
         }
     };
 
+    const handleViewAllFiles = () => {
+        setMediaFilter("file");
+        setShowAllMedia(true);
+    };
+
     return (
         <aside className={`info-panel${showAllMedia ? " info-panel--media" : ""}`}>
             {showAllMedia ? (
@@ -54,10 +66,27 @@ export default function InfoPanel({mediaMessages}: {mediaMessages: UploadedMedia
                             <i className="fa-solid fa-arrow-left" aria-hidden="true" />
                             {t("info-panel.button.back")}
                         </button>
-                        <h3>{t("info-panel.title.image-video")}</h3>
+                        <h3>{t("info-panel.title.all-media")}</h3>
                     </header>
+                    {/* lọc 3 media */}
+                    <div className="media-gallery__filters" role="group" aria-label={t("info-panel.filter.label")}>
+                        {(["image", "video", "file"] as const).map(filter => (
+                            <button
+                                key={filter}
+                                type="button"
+                                className={`media-gallery__filter${mediaFilter === filter ? " is-active" : ""}`}
+                                aria-pressed={mediaFilter === filter}
+                                onClick={() => setMediaFilter(filter)}
+                            >
+                                {t(`info-panel.filter.${filter}`)}
+                            </button>
+                        ))}
+                    </div>
                     <div className="media-gallery__grid">
-                        {mediaMessages.map(media => <MediaTile key={media.url} media={media} />)}
+                        {filteredMediaMessages.map(media => <MediaTile key={media.url} media={media} />)}
+                        {filteredMediaMessages.length === 0 && (
+                            <p className="media-gallery__empty">{t("info-panel.empty.filtered")}</p>
+                        )}
                     </div>
                 </>
             ) : (
@@ -79,18 +108,23 @@ export default function InfoPanel({mediaMessages}: {mediaMessages: UploadedMedia
                     <hr />
 
                     <div className="resource__image">
-                        {latestMediaMessages.length > 0 ? (
+                         <div className="title">{t("info-panel.title.image-video")}</div>
+
+                        {latestImageVideoMessages.length > 0 ? (
                             <div className="resource__media-list">
-                                {latestMediaMessages.map(media => <MediaTile key={media.url} media={media} />)}
+                                {latestImageVideoMessages.map(media => <MediaTile key={media.url} media={media} />)}
                             </div>
                         ) : (
-                            <p className="resource__media-empty">{t("info-panel.empty.image-video", {defaultValue: "Không có hình ảnh hay video trong cuộc trò chuyện này"})}</p>
+                            <p className="resource__media-empty">{t("info-panel.empty.image-video")}</p>
                         )}
-                        {mediaMessages.length > 0 && (
+                        {imageVideoMessages.length > 0 && (
                             <Button
                                 variant="primary"
                                 className="btn"
-                                onClick={() => setShowAllMedia(true)}
+                                onClick={() => {
+                                    setMediaFilter("image");
+                                    setShowAllMedia(true);
+                                }}
                             >
                                 {t("info-panel.button.watch-all")}
                             </Button>
@@ -101,6 +135,18 @@ export default function InfoPanel({mediaMessages}: {mediaMessages: UploadedMedia
 
                     <div className="resource__image">
                         <div className="title">{t("info-panel.title.file")}</div>
+                        {latestFiles.length > 0 ? (
+                            <div className="resource__file-list">
+                                {latestFiles.map(media => <MediaTile key={media.url} media={media} layout="list" />)}
+                            </div>
+                        ) : (
+                            <p className="resource__media-empty">{t("info-panel.empty.files")}</p>
+                        )}
+                        {fileMessages.length > 0 && (
+                            <Button variant="primary" className="btn" onClick={handleViewAllFiles}>
+                                {t("info-panel.button.watch-all")}
+                            </Button>
+                        )}
                     </div>
 
                     {isGroup && (
