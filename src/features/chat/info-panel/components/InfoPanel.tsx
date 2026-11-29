@@ -18,6 +18,10 @@ export default function InfoPanel({mediaMessages}: {mediaMessages: UploadedMedia
     const [leaving, setLeaving] = useState(false);
     const [leaveError, setLeaveError] = useState<string | null>(null);
 
+    // lọc ảnh video file trong infor panel
+    const [mediaFilter, setMediaFilter] = useState<UploadedMedia["kind"]>("image");
+    const filteredMediaMessages = mediaMessages.filter(media => media.kind === mediaFilter);
+
     const isGroup = selectedConversation?.type === 1;
     const conversationName = selectedConversation?.name || "Minh Anh";
 
@@ -54,10 +58,27 @@ export default function InfoPanel({mediaMessages}: {mediaMessages: UploadedMedia
                             <i className="fa-solid fa-arrow-left" aria-hidden="true" />
                             {t("info-panel.button.back")}
                         </button>
-                        <h3>{t("info-panel.title.image-video")}</h3>
+                        <h3>{t("info-panel.title.all-media")}</h3>
                     </header>
+                    {/* lọc 3 media */}
+                    <div className="media-gallery__filters" role="group" aria-label={t("info-panel.filter.label")}>
+                        {(["image", "video", "file"] as const).map(filter => (
+                            <button
+                                key={filter}
+                                type="button"
+                                className={`media-gallery__filter${mediaFilter === filter ? " is-active" : ""}`}
+                                aria-pressed={mediaFilter === filter}
+                                onClick={() => setMediaFilter(filter)}
+                            >
+                                {t(`info-panel.filter.${filter}`)}
+                            </button>
+                        ))}
+                    </div>
                     <div className="media-gallery__grid">
-                        {mediaMessages.map(media => <MediaTile key={media.url} media={media} />)}
+                        {filteredMediaMessages.map(media => <MediaTile key={media.url} media={media} />)}
+                        {filteredMediaMessages.length === 0 && (
+                            <p className="media-gallery__empty">{t("info-panel.empty.filtered")}</p>
+                        )}
                     </div>
                 </>
             ) : (
@@ -79,6 +100,8 @@ export default function InfoPanel({mediaMessages}: {mediaMessages: UploadedMedia
                     <hr />
 
                     <div className="resource__image">
+                         <div className="title">{t("info-panel.title.image-video")}</div>
+
                         {latestMediaMessages.length > 0 ? (
                             <div className="resource__media-list">
                                 {latestMediaMessages.map(media => <MediaTile key={media.url} media={media} />)}
