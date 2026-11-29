@@ -97,8 +97,8 @@ export default function MessageList({receiverName, user, conversationType}: {
                                                         {msg.mes}
                                                     </div>
                                                 )}
-                                                {index === group.messages.length - 1 && (
-                                                    <div className="msg-time">12:00</div>
+                                                {(media || index === group.messages.length - 1) && (
+                                                    <div className={`msg-time${media ? " msg-time--media" : ""}`}>12:00</div>
                                                 )}
                                             </li>
                                         );
