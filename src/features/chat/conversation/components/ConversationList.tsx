@@ -7,6 +7,7 @@ import {getUserList, checkUserOnline, checkUserExist, createRoom, joinRoom} from
 import type { ApiConversationItem, RoomModalMode } from "@/features/chat/conversation/types/conversation";
 import {setConversations, selectConversation, setUserOnlineStatus, addConversation} from "@/features/chat/conversation/store/conversationSlice";
 import groupIcon from "@/shared/assets/group.svg";
+import searchIcon from "@/shared/assets/search.svg";
 import RoomModal from "@/features/chat/conversation/components/room-modal/RoomModal.tsx";
 
 interface ConversationItem {
@@ -386,7 +387,7 @@ function ConversationList() {
                 </div>
 
                 <div className="conversation-list__search-box">
-                    <img className="conversation-list__search-icon" src="/src/shared/assets/search.svg" alt="Search"/>
+                    <img className="conversation-list__search-icon" src={searchIcon} alt="Search"/>
                     <input type="search" className="conversation-list__search" aria-label={t("conversation.search.placeholder")}
                         placeholder={t("conversation.search.placeholder")} value={searchKeyword}
                         onChange={(event) => setSearchKeyword(event.target.value)}/>

@@ -30,6 +30,8 @@
     width: fit-content;
     max-width: 60%;
     border: 1px solid $color-border;
+    overflow-wrap: anywhere;
+    word-break: break-word;
   }
 
   @mixin msg-time($color-text) {

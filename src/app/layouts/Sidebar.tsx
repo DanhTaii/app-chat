@@ -6,11 +6,11 @@ import {
     applyTheme,
     getInitialTheme,
     type Theme,
-} from "../../shared/utils/theme";
+} from "@/shared/utils/theme";
 import "./Sidebar.scss";
 import chatSocket from "../../shared/services/socket/socketService";
 import { logout as logoutApi } from "../../features/auth/session/api/sessionApi";
-import { clearSession } from "../../features/auth/session/services/authSession";
+import { clearSession } from "@/features/auth/session/services/authSession";
 import { logout as logoutSuccess } from "../../features/auth/store/authSlice";
 import { useAppDispatch } from "../store/hooks";
 import logoLight from "../../shared/assets/logo-light.svg";
