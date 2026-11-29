@@ -2,10 +2,10 @@ import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import "./ConversationList.scss";
 import { useAppDispatch, useAppSelector } from "@/app/store/hooks";
-import chatSocket from "@/shared/services/socket/socketService";
+import chatSocket, { type SocketResponse } from "@/shared/services/socket/socketService";
 import {getUserList, checkUserOnline, checkUserExist, createRoom, joinRoom} from "@/features/chat/conversation/api/conversationApi";
 import type { ApiConversationItem, RoomModalMode } from "@/features/chat/conversation/types/conversation";
-import {setConversations, selectConversation, setUserOnlineStatus, addConversation} from "@/features/chat/conversation/store/conversationSlice";
+import {setConversations, selectConversation, setUserOnlineStatus, addConversation, receiveIncomingConversation} from "@/features/chat/conversation/store/conversationSlice";
 import groupIcon from "@/shared/assets/group.svg";
 import searchIcon from "@/shared/assets/search.svg";
 import RoomModal from "@/features/chat/conversation/components/room-modal/RoomModal.tsx";
@@ -90,16 +90,19 @@ const CONVERSATION_FILTERS: readonly ConversationFilter[] = ["all", "direct", "g
 function mapApiToConversationItem(
     item: ApiConversationItem,
     onlineUsers: Record<string, boolean>,
+    unreadCounts: Record<string, number>,
     typeLabels: { direct: string; group: string }
 ): ConversationItem {
     const isDirect = item.type === 0;
+    const key = `${item.type}-${item.name}`;
     return {
-        id: `${item.type}-${item.name}`,
+        id: key,
         name: item.name,
         type: item.type,
         initials: getInitials(item.name),
         lastMessage: item.type === 1 ? typeLabels.group : typeLabels.direct,
         time: formatActionTime(item.actionTime),
+        unreadCount: unreadCounts[key] || undefined,
         online: isDirect ? Boolean(onlineUsers[item.name]) : false,
         isGroup: item.type === 1,
         variant: "primary",
@@ -118,6 +121,7 @@ function ConversationList() {
     const [error, setError] = useState<string | null>(null);
     const [searchKeyword, setSearchKeyword] = useState<string>("");
     const onlineUsers = useAppSelector((state) => state.conversation.onlineUsers);
+    const unreadCounts = useAppSelector((state) => state.conversation.unreadCounts);
     const [isRoomModalOpen, setIsRoomModalOpen] = useState<boolean>(false);
     const [searchCheckStatus, setSearchCheckStatus] = useState<"idle" | "checking" | "user_found" | "room_found" | "not_found">("idle");
     const [quickRoomLoading, setQuickRoomLoading] = useState<"join" | "create" | null>(null);
@@ -187,13 +191,42 @@ function ConversationList() {
         };
     }, [apiConversations, dispatch, isLoggedIn]);
 
+    useEffect(() => {
+        if (!isLoggedIn) return;
+
+        const handleIncomingChat = (response: SocketResponse<{ name?: string; to?: string; type?: number }>) => {
+            if (response.status !== "success" || !response.data) return;
+            const { name: senderName, to: targetName, type: rawType } = response.data;
+            const type: 0 | 1 = rawType === 1 ? 1 : 0;
+
+            if (type === 0) {
+                if (!senderName) return;
+                const partnerName =
+                    username && senderName.toLowerCase() === username.toLowerCase()
+                        ? targetName
+                        : senderName;
+                if (!partnerName) return;
+                dispatch(receiveIncomingConversation({ name: partnerName, type: 0 }));
+                dispatch(setUserOnlineStatus({ name: partnerName, online: true }));
+            } else {
+                if (!targetName) return;
+                dispatch(receiveIncomingConversation({ name: targetName, type: 1 }));
+            }
+        };
+
+        chatSocket.subscribeReceiveMessage("SEND_CHAT", handleIncomingChat);
+        return () => {
+            chatSocket.unsubscribeReceiveMessage("SEND_CHAT", handleIncomingChat);
+        };
+    }, [dispatch, isLoggedIn, username]);
+
     const typeLabels = {
         direct: t("conversation.itemType.direct"),
         group: t("conversation.itemType.group"),
     };
 
     const conversationItems = apiConversations.map((item) =>
-        mapApiToConversationItem(item, onlineUsers, typeLabels)
+        mapApiToConversationItem(item, onlineUsers, unreadCounts, typeLabels)
     );
 
     const normalizedKeyword = searchKeyword.trim().toLowerCase();
@@ -387,7 +420,7 @@ function ConversationList() {
                 </div>
 
                 <div className="conversation-list__search-box">
-                    <img className="conversation-list__search-icon" src={searchIcon} alt="Search"/>
+                    <i className="fa-solid fa-magnifying-glass conversation-list__search-icon" aria-hidden="true"></i>
                     <input type="search" className="conversation-list__search" aria-label={t("conversation.search.placeholder")}
                         placeholder={t("conversation.search.placeholder")} value={searchKeyword}
                         onChange={(event) => setSearchKeyword(event.target.value)}/>
@@ -421,6 +454,10 @@ function ConversationList() {
 
                 {isLoggedIn && !loading && !error && trimmedKeyword !== "" && filteredConversations.length === 0 && searchCheckStatus === "user_found" && (
                     <li>
+                        <div className="conversation-list__not-found-box">
+                            <p className="conversation-list__not-found-text">{t("conversation.search.notFoundNotice")}</p>
+                            <span className="conversation-list__suggest-label">{t("conversation.search.suggestNewFriend")}</span>
+                        </div>
                         <div className="conversation-list__item conversation-list__item--quick-room">
                             <div className="conversation-list__avatar conversation-list__avatar--primary">
                                 <span>{getInitials(trimmedKeyword)}</span>
@@ -440,12 +477,18 @@ function ConversationList() {
 
                 {isLoggedIn && !loading && !error && trimmedKeyword !== "" && filteredConversations.length === 0 && (searchCheckStatus === "room_found" || searchCheckStatus === "not_found") && (
                     <li>
+                        <div className="conversation-list__not-found-box">
+                            <p className="conversation-list__not-found-text">{t("conversation.search.notFoundNotice")}</p>
+                            <span className="conversation-list__suggest-label">
+                                {t(searchCheckStatus === "room_found" ? "conversation.search.suggestJoinGroup" : "conversation.search.suggestCreateGroup")}
+                            </span>
+                        </div>
                         <div className="conversation-list__item conversation-list__item--quick-room">
                             <div className="conversation-list__avatar conversation-list__avatar--group">
                                 <img className="conversation-list__avatar-icon" src={groupIcon} alt={trimmedKeyword} />
                             </div>
                             <div className="conversation-list__text">
-                                <span className="conversation-list__name conversation-list__name--bold">{trimmedKeyword}</span>
+                                <span className="conversation-list__name">{trimmedKeyword}</span>
                                 <span className={quickRoomError ? "conversation-list__last conversation-list__last--error" : "conversation-list__last"}>
                                     {quickRoomError || typeLabels.group}
                                 </span>
@@ -481,7 +524,7 @@ function ConversationList() {
                                     </div>
 
                                     <div className="conversation-list__text">
-                                      <span className={`conversation-list__name ${isSelected || item.unreadCount || item.isGroup ? "conversation-list__name--bold" : ""}`}>
+                                      <span className={`conversation-list__name ${isSelected || item.unreadCount ? "conversation-list__name--bold" : ""}`}>
                                         {item.name}
                                       </span>
                                       <span className="conversation-list__last">

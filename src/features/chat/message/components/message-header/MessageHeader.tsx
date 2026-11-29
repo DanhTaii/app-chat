@@ -2,6 +2,7 @@ import './MessageHeader.scss'
 import {useTranslation} from "react-i18next";
 import {getStringInitials} from "@/shared/utils/format-string.ts";
 import groupIcon from "@/shared/assets/group.svg";
+import {useAppSelector} from "@/app/store/hooks.ts";
 
 interface MessageHeaderProps {
     receiverName: string;
@@ -19,6 +20,10 @@ export default function MessageHeader({
     isCallDisabled,
 }: MessageHeaderProps) {
     const {t} = useTranslation("message");
+    const selectedConversation = useAppSelector((state) => state.conversation.selectedConversation);
+    const onlineUsers = useAppSelector((state) => state.conversation.onlineUsers);
+    const isDirectConversation = selectedConversation?.type === 0;
+    const isOnline = Boolean(receiverName && onlineUsers[receiverName]);
 
     return (
         <div className={"message-header"}>
@@ -39,10 +44,14 @@ export default function MessageHeader({
                 }
                 <div className={"username"}>
                     <h5>{receiverName}</h5>
-                    <div className={"state-activity"}>
-                        <div className={"dot-state"}></div>
-                        <div className={"name-state"}>{t("message.status.active")}</div>
-                    </div>
+                    {isDirectConversation && (
+                        <div className={"state-activity"}>
+                            <div className={isOnline ? "dot-state" : "dot-state dot-state--offline"}></div>
+                            <div className={isOnline ? "name-state" : "name-state name-state--offline"}>
+                                {t(isOnline ? "message.status.active" : "message.status.offline")}
+                            </div>
+                        </div>
+                    )}
                 </div>
             </div>
 
