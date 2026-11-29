@@ -10,13 +10,14 @@ export interface Message {
     type: 0 | 1;
 }
 
-export type MediaKind = "image" | "video";
+export type MediaKind = "image" | "video" | "file";
 
 export interface UploadedMedia {
     url: string;
     kind: MediaKind;
     name: string;
     format: string;
+    resourceType?: "image" | "video" | "raw";
 }
 
 export interface GetPeopleChatMessRequest {
