@@ -47,7 +47,9 @@ export default function MessageComposer({receiverName,user,conversationType}: Me
         if (!uploadedMedia) return;
 
         try {
-            const sent = await sendMessage(uploadedMedia.url);
+            const mediaMessageUrl = new URL(uploadedMedia.url);
+            mediaMessageUrl.hash = new URLSearchParams({filename: file.name}).toString();
+            const sent = await sendMessage(mediaMessageUrl.toString());
             if (!sent) setMediaSendError("Upload đc r mà chưa lưu url đc.");
         } catch {
             setMediaSendError("Upload đc trên Cloudinary nhưng ko lưu được URL vào chat app này.");
