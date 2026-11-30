@@ -7,7 +7,6 @@ import {getUserList, checkUserOnline, checkUserExist, createRoom, joinRoom} from
 import type { ApiConversationItem, RoomModalMode } from "@/features/chat/conversation/types/conversation";
 import {setConversations, selectConversation, setUserOnlineStatus, addConversation, receiveIncomingConversation} from "@/features/chat/conversation/store/conversationSlice";
 import groupIcon from "@/shared/assets/group.svg";
-import searchIcon from "@/shared/assets/search.svg";
 import RoomModal from "@/features/chat/conversation/components/room-modal/RoomModal.tsx";
 
 interface ConversationItem {
@@ -214,8 +213,10 @@ function ConversationList() {
             }
         };
 
+        // @ts-ignore
         chatSocket.subscribeReceiveMessage("SEND_CHAT", handleIncomingChat);
         return () => {
+            // @ts-ignore
             chatSocket.unsubscribeReceiveMessage("SEND_CHAT", handleIncomingChat);
         };
     }, [dispatch, isLoggedIn, username]);

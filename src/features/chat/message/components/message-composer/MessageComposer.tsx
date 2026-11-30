@@ -1,4 +1,5 @@
 import './MessageComposer.scss'
+import EmojiPicker, {type EmojiClickData} from "emoji-picker-react";
 // @ts-ignore
 import Button from "../../../../../shared/components/button.tsx";
 import Input from "../../../../../shared/components/Input";
@@ -13,18 +14,23 @@ import {useUploadMedia} from "@/features/chat/message/hooks/useUploadMedia.ts";
 // 0 là people chat
 type MessageComposerProps = {
     receiverName: string;
-    user: {username: string} | null;
+    user: { username: string } | null;
     conversationType: number;
 };
 
-export default function MessageComposer({receiverName,user,conversationType}: MessageComposerProps) {
+export default function MessageComposer({receiverName, user, conversationType}: MessageComposerProps) {
     const [mes, setMes] = useState("")
     const [mediaSendError, setMediaSendError] = useState<string | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
+    const [showEmoji, setShowEmoji] = useState(false);
     const {t} = useTranslation("message");
     const {uploadFile, isUploading, error: uploadError} = useUploadMedia();
 
     const {sendMessage} = useSendMessage(receiverName, user?.username ?? "", conversationType);
+
+    const handleEmojiClick = (emojiData: EmojiClickData) => {
+        setMes((prev) => prev + emojiData.emoji);
+    };
 
     const handleSendMessage = async () => {
         const content = mes.trim();
@@ -63,12 +69,33 @@ export default function MessageComposer({receiverName,user,conversationType}: Me
                     <div className={"footer-toolbar__list-container"}>
                         <ul className={"footer-toolbar__list"}>
                             <li className={"footer-toolbar__item"}>
-                                <button type="button" className="media-picker-button" aria-label="Đính kèm tệp" title="Đính kèm tệp" disabled={isUploading} onClick={() => fileInputRef.current?.click()}>
+                                <button type="button" className="media-picker-button" aria-label="Đính kèm tệp"
+                                        title="Đính kèm tệp" disabled={isUploading}
+                                        onClick={() => fileInputRef.current?.click()}>
                                     <i className="fa-solid fa-paperclip"></i>
                                 </button>
                             </li>
-                            <li className={"footer-toolbar__item"}>
-                                <i className="fa-regular fa-face-laugh"></i>
+                            <li className={`footer-toolbar__item ${showEmoji ? "footer-toolbar__item--active" : ""}`}>
+                                <button
+                                    type="button"
+                                    className="media-picker-button"
+                                    onClick={() => setShowEmoji(prev => !prev)}
+                                >
+                                    <i className="fa-regular fa-face-laugh"></i>
+                                </button>
+
+                                {showEmoji && (
+                                    <div className="emoji-picker">
+                                        <EmojiPicker
+                                            onEmojiClick={handleEmojiClick}
+                                            height={450}
+                                            width={350}
+                                            previewConfig={{
+                                                showPreview: false
+                                            }}
+                                        />
+                                    </div>
+                                )}
                             </li>
                             <li className={"footer-toolbar__item"}>
                                 <button
@@ -99,7 +126,9 @@ export default function MessageComposer({receiverName,user,conversationType}: Me
 
                 </div>
                 {(isUploading || uploadError || mediaSendError) && (
-                    <div className={uploadError || mediaSendError ? "media-upload-status media-upload-status--error" : "media-upload-status"} role={uploadError || mediaSendError ? "alert" : "status"}>
+                    <div
+                        className={uploadError || mediaSendError ? "media-upload-status media-upload-status--error" : "media-upload-status"}
+                        role={uploadError || mediaSendError ? "alert" : "status"}>
                         {isUploading ? "Đang tải ảnh hoặc video lên…" : uploadError || mediaSendError}
                     </div>
                 )}
@@ -111,6 +140,12 @@ export default function MessageComposer({receiverName,user,conversationType}: Me
                             className="message-input"
                             value={mes}
                             onChange={event => setMes(event.target.value)}
+                            onKeyDown={(e) => {
+                                if (e.key === "Enter") {
+                                    e.preventDefault();
+                                    handleSendMessage();
+                                }
+                            }}
                         />
 
                         <Button type="button" className="btn" onClick={handleSendMessage}>

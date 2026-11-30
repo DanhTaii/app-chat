@@ -11,7 +11,7 @@ type SocketResponseHandler = (response: SocketResponse) => void;
 
 class SocketService {
     private socket: WebSocket | null;
-    private readonly SOCKET_URL = "wss://chat.longapp.io.vn/chat/chat";
+    private readonly SOCKET_URL = import.meta.env.VITE_SOCKET_SERVICE_URL;
     // nơi lưu hàm callback đang chờ nhận response.
     // Tức là với mỗi EVENT sẽ có 1 danh sách các hàm callback xử lý riêng biệt
     // Tức là Map<EVENT, [callback1, callback2, . . .]>

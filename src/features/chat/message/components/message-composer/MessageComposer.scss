@@ -23,6 +23,7 @@
       }
 
       .footer-toolbar__item {
+        position: relative;
         font-size: var(--font-size-24px);
 
         &:hover {
@@ -46,6 +47,18 @@
         .media-file-input {
           display: none;
         }
+      }
+
+      .footer-toolbar__item--active {
+        z-index: 10000;
+      }
+
+      .emoji-picker {
+        position: absolute;
+        bottom: calc(100% + 8px);
+        left: 0;
+        z-index: 10001;
+        font-size: var(--font-size-medium);
       }
     }
 
