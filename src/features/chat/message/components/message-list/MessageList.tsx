@@ -5,6 +5,8 @@ import {useEffect, useRef} from "react";
 import {useMessage} from "@/features/chat/message/hooks/useMessage.ts";
 import MessageMedia from "@/features/chat/message/components/message-media/MessageMedia.tsx";
 import {getCloudinaryMedia} from "@/features/chat/message/utils/getCloudinaryMedia.ts";
+import {formatClockTime, formatDayMonth, formatRelativeTime} from "@/shared/utils/format-date.ts";
+import {useNow} from "@/shared/hooks/useNow.ts";
 
 type MessageGroup = {
     isSender: boolean,
@@ -47,6 +49,8 @@ export default function MessageList({receiverName, user, conversationType}: {
 
     // ============== XỬ LÝ ĐA NGÔN NGỮ ==============
     const {t} = useTranslation("message");
+    const {t: tCommon} = useTranslation("common");
+    const nowMs = useNow(15000);
 
     // XỬ LÝ TỰ ĐỘNG CUỘN XUỐNG DƯỚI
     const listRef = useRef<HTMLDivElement>(null);
@@ -62,7 +66,7 @@ export default function MessageList({receiverName, user, conversationType}: {
         <div ref={listRef} className={"message-list"}>
             <div className={"time-separator"}>
                 <i className="fa-solid fa-calendar"></i>
-                {t("message.separator.time.today")}, 24/10
+                {t("message.separator.time.today")}, {formatDayMonth(listMsg[0]?.createAt) || formatDayMonth(new Date())}
             </div>
 
             {
@@ -98,7 +102,9 @@ export default function MessageList({receiverName, user, conversationType}: {
                                                     </div>
                                                 )}
                                                 {(media || index === group.messages.length - 1) && (
-                                                    <div className={`msg-time${media ? " msg-time--media" : ""}`}>12:00</div>
+                                                    <div className={`msg-time${media ? " msg-time--media" : ""}`} title={formatClockTime(msg.createAt)}>
+                                                        {formatRelativeTime(msg.createAt, tCommon, nowMs) || formatClockTime(msg.createAt)}
+                                                    </div>
                                                 )}
                                             </li>
                                         );

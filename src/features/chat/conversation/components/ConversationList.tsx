@@ -8,6 +8,8 @@ import type { ApiConversationItem, RoomModalMode } from "@/features/chat/convers
 import {setConversations, selectConversation, setUserOnlineStatus, addConversation, receiveIncomingConversation} from "@/features/chat/conversation/store/conversationSlice";
 import groupIcon from "@/shared/assets/group.svg";
 import RoomModal from "@/features/chat/conversation/components/room-modal/RoomModal.tsx";
+import { formatRelativeTime } from "@/shared/utils/format-date";
+import { useNow } from "@/shared/hooks/useNow";
 
 interface ConversationItem {
     id: string;
@@ -55,15 +57,6 @@ function getInitials(name: string): string {
     return trimmedName.slice(0, 2).toUpperCase();
 }
 
-function formatActionTime(actionTime: string): string {
-    if (!actionTime) return "";
-    const parts = actionTime.split(" ");
-    if (parts.length === 2) {
-        return parts[1].slice(0, 5);
-    }
-    return actionTime;
-}
-
 async function syncDirectUsersOnline(
     conversations: ApiConversationItem[],
     onStatusUpdate: (name: string, online: boolean) => void,
@@ -90,7 +83,8 @@ function mapApiToConversationItem(
     item: ApiConversationItem,
     onlineUsers: Record<string, boolean>,
     unreadCounts: Record<string, number>,
-    typeLabels: { direct: string; group: string }
+    typeLabels: { direct: string; group: string },
+    formatTime: (actionTime: string) => string
 ): ConversationItem {
     const isDirect = item.type === 0;
     const key = `${item.type}-${item.name}`;
@@ -100,7 +94,7 @@ function mapApiToConversationItem(
         type: item.type,
         initials: getInitials(item.name),
         lastMessage: item.type === 1 ? typeLabels.group : typeLabels.direct,
-        time: formatActionTime(item.actionTime),
+        time: formatTime(item.actionTime),
         unreadCount: unreadCounts[key] || undefined,
         online: isDirect ? Boolean(onlineUsers[item.name]) : false,
         isGroup: item.type === 1,
@@ -110,6 +104,8 @@ function mapApiToConversationItem(
 
 function ConversationList() {
     const {t} = useTranslation("conversation");
+    const {t: tCommon} = useTranslation("common");
+    const nowMs = useNow(15000);
     const [activeFilter, setActiveFilter] = useState<ConversationFilter>("all");
     const dispatch = useAppDispatch();
     const apiConversations = useAppSelector((state) => state.conversation.conversations);
@@ -227,7 +223,13 @@ function ConversationList() {
     };
 
     const conversationItems = apiConversations.map((item) =>
-        mapApiToConversationItem(item, onlineUsers, unreadCounts, typeLabels)
+        mapApiToConversationItem(
+            item,
+            onlineUsers,
+            unreadCounts,
+            typeLabels,
+            (actionTime) => formatRelativeTime(actionTime, tCommon, nowMs)
+        )
     );
 
     const normalizedKeyword = searchKeyword.trim().toLowerCase();
