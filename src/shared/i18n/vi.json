@@ -5,6 +5,16 @@
       "cancel": "Hủy",
       "delete": "Xóa",
       "save": "Lưu"
+    },
+    "time": {
+      "justNow": "Vừa xong",
+      "second": "{{count}} giây",
+      "minute": "{{count}} phút",
+      "hour": "{{count}} giờ",
+      "day": "{{count}} ngày",
+      "week": "{{count}} tuần",
+      "month": "{{count}} tháng",
+      "year": "{{count}} năm"
     }
   }
 }
