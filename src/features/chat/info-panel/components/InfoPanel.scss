@@ -29,10 +29,19 @@
     );
     margin-top: 10px;
 
-    img {
-      width: 100px;
-      height: 100px;
+    .img-avatar {
+      width: 80px;
+      height: 80px;
       border-radius: 50%;
+
+      span {
+        font-size: var(--font-size-24px);
+      }
+
+      .conversation-list__avatar-icon {
+        width: 35px;
+        height: 35px;
+      }
     }
 
     .username__container {

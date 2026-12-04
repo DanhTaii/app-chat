@@ -213,8 +213,10 @@ function ConversationList() {
             }
         };
 
+        // @ts-ignore
         chatSocket.subscribeReceiveMessage("SEND_CHAT", handleIncomingChat);
         return () => {
+            // @ts-ignore
             chatSocket.unsubscribeReceiveMessage("SEND_CHAT", handleIncomingChat);
         };
     }, [dispatch, isLoggedIn, username]);

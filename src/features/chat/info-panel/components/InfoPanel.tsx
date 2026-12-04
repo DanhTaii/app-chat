@@ -8,6 +8,8 @@ import {removeConversation} from "@/features/chat/conversation/store/conversatio
 import leaveRoomIcon from "@/shared/assets/leave-room.svg";
 import type {UploadedMedia} from "@/features/chat/message/types.ts";
 import MediaTile from "./MediaTile.tsx";
+import {getStringInitials} from "@/shared/utils/format-string.ts";
+import groupIcon from "@/shared/assets/group.svg";
 
 export default function InfoPanel({mediaMessages}: {mediaMessages: UploadedMedia[]}) {
     const {t} = useTranslation("infoPanel");
@@ -17,7 +19,9 @@ export default function InfoPanel({mediaMessages}: {mediaMessages: UploadedMedia
     const latestImageVideoMessages = imageVideoMessages.slice(0, 6);
     const latestFiles = fileMessages.slice(0, 3);
     const dispatch = useAppDispatch();
-    const selectedConversation = useAppSelector((state) => state.conversation.selectedConversation);
+    const selectedConversation = useAppSelector(
+        (state) => state.conversation.selectedConversation
+    );
     const [leaving, setLeaving] = useState(false);
     const [leaveError, setLeaveError] = useState<string | null>(null);
 
@@ -98,10 +102,22 @@ export default function InfoPanel({mediaMessages}: {mediaMessages: UploadedMedia
                     <hr />
 
                     <div className="user-info">
-                        <img className="img-avatar" src="/src/shared/assets/avatar.webp" />
+                        {
+                            selectedConversation?.type === 0 && (
+                                <div className="conversation-list__avatar conversation-list__avatar--primary img-avatar">
+                                    <span>{getStringInitials(conversationName, 2)}</span>
+                                </div>
+                            )
+                        }
+                        {
+                            selectedConversation?.type === 1 && (
+                                <div className="conversation-list__avatar conversation-list__avatar--group img-avatar">
+                                    <img className="conversation-list__avatar-icon" src={groupIcon} />
+                                </div>
+                            )
+                        }
                         <div className="username__container">
                             <div>{conversationName}</div>
-                            <i className="fa-solid fa-pen" />
                         </div>
                     </div>
 

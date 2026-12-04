@@ -34,6 +34,7 @@ function MessageWindow({
         <section className="message-window">
             <MessageHeader
                 receiverName={receiverName}
+                conversationType={conversationType}
                 onToggleInfo={onToggleInfo}
                 onCall={onCall}
                 isCallDisabled={isCallDisabled}
