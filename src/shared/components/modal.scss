@@ -1,0 +1,62 @@
+@use "../assets/styles/mixins" as mixins;
+@use "../assets/styles/breakpoints" as breakpoints;
+
+.shared-modal {
+  &__backdrop {
+    @include mixins.flex-layout($justify: center, $align: center);
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    padding: 16px;
+    background: var(--color-overlay-border);
+
+    @include breakpoints.down(mobile) {
+      align-items: flex-end;
+      padding: 0;
+    }
+  }
+
+  &__dialog {
+    width: 100%;
+    max-width: 400px;
+    padding: 20px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-large);
+    background: var(--color-surface-background);
+    color: var(--color-primary-text);
+
+    @include breakpoints.down(mobile) {
+      max-width: 100%;
+      border-bottom-left-radius: 0;
+      border-bottom-right-radius: 0;
+      padding: 16px;
+    }
+  }
+
+  &__header {
+    @include mixins.flex-layout($justify: space-between, $align: center, $gap: 12px);
+    margin-bottom: 16px;
+
+    h3 {
+      margin: 0;
+      font-size: var(--font-size-large);
+      font-weight: var(--font-weight-bold);
+    }
+  }
+
+  &__close {
+    @include mixins.flex-layout($justify: center, $align: center);
+    width: 30px;
+    height: 30px;
+    border: none;
+    border-radius: var(--border-radius-standard);
+    background: transparent;
+    color: var(--color-secondary-text);
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      background: var(--color-hover);
+      color: var(--color-primary-text);
+    }
+  }
+}

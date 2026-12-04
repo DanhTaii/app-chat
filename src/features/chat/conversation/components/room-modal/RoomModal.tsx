@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import Input from "@/shared/components/Input";
 // @ts-ignore
 import Button from "@/shared/components/button.tsx";
+import Modal from "@/shared/components/Modal";
 import type { RoomModalMode, RoomModalTab } from "@/features/chat/conversation/types/conversation";
 import "./RoomModal.scss";
 
@@ -85,63 +86,54 @@ function RoomModal({isOpen, title, tabDirectText, tabGroupText, directLabel, dir
     };
 
     return (
-        <div className="room-modal__backdrop" role="presentation" onClick={handleClose}>
-            <div className="room-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="room-modal-title"
-                 onClick={(event) => event.stopPropagation()}>
-                <div className="room-modal__header">
-                    <h3 id="room-modal-title">{title}</h3>
-                    <button type="button" className="room-modal__close" onClick={handleClose} disabled={isSubmitting} aria-label={cancelText}>
-                        <i className="fa-solid fa-xmark"></i>
-                    </button>
-                </div>
-                <div className="room-modal__tabs" role="tablist">
-                    <button type="button" role="tab" aria-selected={isDirectTab}
-                            className={isDirectTab ? "room-modal__tab room-modal__tab--active" : "room-modal__tab"}
-                            onClick={() => handleTabChange("direct")} disabled={isSubmitting}>
-                        {tabDirectText}
-                    </button>
-                    <button type="button" role="tab" aria-selected={!isDirectTab}
-                            className={!isDirectTab ? "room-modal__tab room-modal__tab--active" : "room-modal__tab"}
-                            onClick={() => handleTabChange("group")} disabled={isSubmitting}>
-                        {tabGroupText}
-                    </button>
-                </div>
-                <form className="room-modal__form" onSubmit={handleSubmit}>
-                    <div className="room-modal__field">
-                        <label htmlFor="room-modal-name-input">{isDirectTab ? directLabel : label}</label>
-                        <Input id="room-modal-name-input" type="text" value={inputValue}
-                               onChange={(event) => {
-                                   setInputValue(event.target.value);
-                                   if (error) setError(null);
-                               }}
-                               placeholder={isDirectTab ? directPlaceholder : placeholder}
-                               aria-invalid={Boolean(error)} disabled={isSubmitting} autoFocus />
-                    </div>
-                    {error && (
-                        <p className="room-modal__error" role="alert">{error}</p>
-                    )}
-                    <div className="room-modal__actions">
-                        <Button type="button" variant="secondary" className="btn" onClick={handleClose} disabled={isSubmitting}>
-                            {cancelText}
-                        </Button>
-                        {isDirectTab ? (
-                            <Button type="submit" variant="primary" className="btn" disabled={isSubmitting}>
-                                {submittingMode === "direct" ? checkingUserText : directSubmitText}
-                            </Button>
-                        ) : (
-                            <>
-                                <Button type="button" variant="outline" className="btn" onClick={() => void handleAction("join")} disabled={isSubmitting}>
-                                    {submittingMode === "join" ? joiningText : joinText}
-                                </Button>
-                                <Button type="submit" variant="primary" className="btn" disabled={isSubmitting}>
-                                    {submittingMode === "create" ? creatingText : createText}
-                                </Button>
-                            </>
-                        )}
-                    </div>
-                </form>
+        <Modal isOpen={isOpen} title={title} closeLabel={cancelText} disableClose={isSubmitting} onClose={handleClose}>
+            <div className="room-modal__tabs" role="tablist">
+                <button type="button" role="tab" aria-selected={isDirectTab}
+                        className={isDirectTab ? "room-modal__tab room-modal__tab--active" : "room-modal__tab"}
+                        onClick={() => handleTabChange("direct")} disabled={isSubmitting}>
+                    {tabDirectText}
+                </button>
+                <button type="button" role="tab" aria-selected={!isDirectTab}
+                        className={!isDirectTab ? "room-modal__tab room-modal__tab--active" : "room-modal__tab"}
+                        onClick={() => handleTabChange("group")} disabled={isSubmitting}>
+                    {tabGroupText}
+                </button>
             </div>
-        </div>
+            <form className="room-modal__form" onSubmit={handleSubmit}>
+                <div className="room-modal__field">
+                    <label htmlFor="room-modal-name-input">{isDirectTab ? directLabel : label}</label>
+                    <Input id="room-modal-name-input" type="text" value={inputValue}
+                           onChange={(event) => {
+                               setInputValue(event.target.value);
+                               if (error) setError(null);
+                           }}
+                           placeholder={isDirectTab ? directPlaceholder : placeholder}
+                           aria-invalid={Boolean(error)} disabled={isSubmitting} autoFocus />
+                </div>
+                {error && (
+                    <p className="room-modal__error" role="alert">{error}</p>
+                )}
+                <div className="room-modal__actions">
+                    <Button type="button" variant="secondary" className="btn" onClick={handleClose} disabled={isSubmitting}>
+                        {cancelText}
+                    </Button>
+                    {isDirectTab ? (
+                        <Button type="submit" variant="primary" className="btn" disabled={isSubmitting}>
+                            {submittingMode === "direct" ? checkingUserText : directSubmitText}
+                        </Button>
+                    ) : (
+                        <>
+                            <Button type="button" variant="outline" className="btn" onClick={() => void handleAction("join")} disabled={isSubmitting}>
+                                {submittingMode === "join" ? joiningText : joinText}
+                            </Button>
+                            <Button type="submit" variant="primary" className="btn" disabled={isSubmitting}>
+                                {submittingMode === "create" ? creatingText : createText}
+                            </Button>
+                        </>
+                    )}
+                </div>
+            </form>
+        </Modal>
     );
 }
 
