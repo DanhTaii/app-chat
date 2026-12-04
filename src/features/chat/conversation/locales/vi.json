@@ -49,7 +49,8 @@
       "errorJoinDefault": "Không thể tham gia phòng, vui lòng thử lại."
     },
     "actions": {
-      "openRoomModal": "Tạo cuộc trò chuyện mới"
+      "openRoomModal": "Tạo cuộc trò chuyện mới",
+      "openSettingsModal": "Mở tùy chọn tài khoản"
     }
   }
 }

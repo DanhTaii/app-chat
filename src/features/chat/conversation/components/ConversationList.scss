@@ -28,6 +28,11 @@
     }
   }
 
+  &__header-actions {
+    @include mixins.flex-layout($align: center, $gap: 4px);
+    flex-shrink: 0;
+  }
+
   &__compose-btn {
     @include mixins.flex-layout($justify: center, $align: center);
     flex-shrink: 0;

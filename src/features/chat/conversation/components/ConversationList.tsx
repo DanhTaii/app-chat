@@ -8,6 +8,7 @@ import type { ApiConversationItem, RoomModalMode } from "@/features/chat/convers
 import {setConversations, selectConversation, setUserOnlineStatus, addConversation, receiveIncomingConversation} from "@/features/chat/conversation/store/conversationSlice";
 import groupIcon from "@/shared/assets/group.svg";
 import RoomModal from "@/features/chat/conversation/components/room-modal/RoomModal.tsx";
+import UserSettingsModal from "@/app/layouts/user-settings-modal/UserSettingsModal";
 import { formatRelativeTime } from "@/shared/utils/format-date";
 import { useNow } from "@/shared/hooks/useNow";
 
@@ -121,6 +122,7 @@ function ConversationList() {
     const [searchCheckStatus, setSearchCheckStatus] = useState<"idle" | "checking" | "user_found" | "room_found" | "not_found">("idle");
     const [quickRoomLoading, setQuickRoomLoading] = useState<"join" | "create" | null>(null);
     const [quickRoomError, setQuickRoomError] = useState<string | null>(null);
+    const [isSettingsModalOpen, setIsSettingsModalOpen] = useState<boolean>(false);
 
     useEffect(() => {
         if (!isLoggedIn) {
@@ -413,13 +415,22 @@ function ConversationList() {
             <div className="conversation-list__top">
                 <div className="conversation-list__header">
                     <h2>{username ? t("conversation.title.greeting", { username }) : t("conversation.title.messages")}</h2>
-                    <button type="button" className="conversation-list__compose-btn"
-                            onClick={() => setIsRoomModalOpen(true)}
-                            disabled={!isLoggedIn}
-                            aria-label={t("conversation.actions.openRoomModal")}
-                            title={t("conversation.actions.openRoomModal")}>
-                        <i className="fa-regular fa-pen-to-square"></i>
-                    </button>
+                    <div className="conversation-list__header-actions">
+                        <button type="button" className="conversation-list__compose-btn"
+                                onClick={() => setIsSettingsModalOpen(true)}
+                                disabled={!isLoggedIn}
+                                aria-label={t("conversation.actions.openSettingsModal")}
+                                title={t("conversation.actions.openSettingsModal")}>
+                            <i className="fa-solid fa-ellipsis"></i>
+                        </button>
+                        <button type="button" className="conversation-list__compose-btn"
+                                onClick={() => setIsRoomModalOpen(true)}
+                                disabled={!isLoggedIn}
+                                aria-label={t("conversation.actions.openRoomModal")}
+                                title={t("conversation.actions.openRoomModal")}>
+                            <i className="fa-regular fa-pen-to-square"></i>
+                        </button>
+                    </div>
                 </div>
 
                 <div className="conversation-list__search-box">
@@ -570,8 +581,10 @@ function ConversationList() {
                 emptyErrorText={t("conversation.roomModal.errorEmpty")}
                 onClose={() => setIsRoomModalOpen(false)}
                 onSubmit={handleRoomSubmit}
-                formatError={formatRoomModalError}
-            />
+                formatError={formatRoomModalError}/>
+            <UserSettingsModal
+                isOpen={isSettingsModalOpen}
+                onClose={() => setIsSettingsModalOpen(false)}/>
         </aside>
     );
 }
