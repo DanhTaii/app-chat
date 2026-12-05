@@ -4,6 +4,7 @@ import MessageList from "@/features/chat/message/components/message-list/Message
 import MessageHeader from "@/features/chat/message/components/message-header/MessageHeader.tsx";
 import {useAppSelector} from "@/app/store/hooks.ts";
 import {useMessageRealtime} from "@/features/chat/message/hooks/useMessageRealtime.ts";
+import {useTranslation} from "react-i18next";
 // import {useMessage} from "@/features/chat/message/hooks/useMessage.ts";
 
 interface MessageWindowProps {
@@ -29,21 +30,38 @@ function MessageWindow({
     // const { conversations } = useMessage(receiverName, page, conversationType);
 
     useMessageRealtime(receiverName, conversationType,);
+    const {t} = useTranslation("message")
 
     return (
         <section className="message-window">
-            <MessageHeader
-                receiverName={receiverName}
-                conversationType={conversationType}
-                onToggleInfo={onToggleInfo}
-                onCall={onCall}
-                isCallDisabled={isCallDisabled}
-            />
-
-            {conversationType !== null && (
+            {conversationType === null ? (
+                <div className="empty-chat">
+                    <div className="empty-chat__content">
+                        <i className="fa-regular fa-comment-dots"></i>
+                        <h2>{t("message.empty-page")}</h2>
+                    </div>
+                </div>
+            ) : (
                 <>
-                    <MessageList receiverName={receiverName} user={user} conversationType={conversationType}/>
-                    <MessageComposer receiverName={receiverName} user={user} conversationType={conversationType}/>
+                    <MessageHeader
+                        receiverName={receiverName}
+                        conversationType={conversationType}
+                        onToggleInfo={onToggleInfo}
+                        onCall={onCall}
+                        isCallDisabled={isCallDisabled}
+                    />
+
+                    <MessageList
+                        receiverName={receiverName}
+                        user={user}
+                        conversationType={conversationType}
+                    />
+
+                    <MessageComposer
+                        receiverName={receiverName}
+                        user={user}
+                        conversationType={conversationType}
+                    />
                 </>
             )}
         </section>

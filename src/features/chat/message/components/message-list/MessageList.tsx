@@ -114,7 +114,7 @@ export default function MessageList({receiverName, user, conversationType}: {
                             <ul className={group.isSender ? "sender-msg__list-content" : "receiver-msg__list-content"}>
                                 {/*HIỂN THỊ TÊN NGƯỜI NHẬN*/}
                                 {
-                                    conversationType === 1 && (
+                                    conversationType === 1 && !group.isSender && (
                                         <li className={"receiver-msg__name"}>
                                             <div className={"receiver-msg__name"}>
                                                 {group.messages[0].name}

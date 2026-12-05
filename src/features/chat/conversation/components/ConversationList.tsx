@@ -141,9 +141,9 @@ function ConversationList() {
                 // đẩy data lên store
                 dispatch(setConversations(data));
                 // truyền { name, type } mặc định item đầu lên Redux
-                if (data.length > 0) {
-                    dispatch(selectConversation({name: data[0].name, type: data[0].type}));
-                }
+                // if (data.length > 0) {
+                //     dispatch(selectConversation({name: data[0].name, type: data[0].type}));
+                // }
                 setLoading(false);
                 await syncDirectUsersOnline(
                     data,
