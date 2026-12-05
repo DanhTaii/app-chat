@@ -1,9 +1,9 @@
-import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
+import {createSlice, type PayloadAction} from "@reduxjs/toolkit";
 import type {ApiConversationItem} from "@/features/chat/conversation/types/conversation.ts";
 
 export interface SelectedConversation {
     name: string;
-    type: 0|1;
+    type: 0 | 1;
 }
 
 interface ConversationState {
@@ -29,7 +29,7 @@ function formatCurrentActionTime(): string {
 const conversationSlice = createSlice({
     name: "conversation",
     initialState,
-    reducers:{
+    reducers: {
         setConversations: (state, action: PayloadAction<ApiConversationItem[]>) => {
             state.conversations = action.payload;
         },
@@ -48,13 +48,15 @@ const conversationSlice = createSlice({
             action: PayloadAction<{ name: string; type: 0 | 1; actionTime?: string }>
         ) => {
             const actionTime = action.payload.actionTime ?? formatCurrentActionTime();
-            const existingConversation = state.conversations.find(
-                (item) =>
-                    item.name === action.payload.name &&
-                    item.type === action.payload.type
+
+            const existingConv = state.conversations.findIndex((item) =>
+                item.name === action.payload.name && item.type === action.payload.type
             );
-            if (existingConversation) {
-                existingConversation.actionTime = actionTime;
+
+            if (existingConv !== -1) {
+                const [existingItem] = state.conversations.splice(existingConv, 1);
+                existingItem.actionTime = actionTime;
+                state.conversations.unshift(existingItem);
             } else {
                 state.conversations.unshift({
                     name: action.payload.name,
@@ -114,12 +116,19 @@ const conversationSlice = createSlice({
             ) {
                 const nextConversation = state.conversations[0];
                 state.selectedConversation = nextConversation
-                    ? { name: nextConversation.name, type: nextConversation.type }
+                    ? {name: nextConversation.name, type: nextConversation.type}
                     : null;
             }
         }
     }
 });
 
-export const { setConversations, selectConversation, setUserOnlineStatus, addConversation, receiveIncomingConversation, removeConversation } = conversationSlice.actions;
+export const {
+    setConversations,
+    selectConversation,
+    setUserOnlineStatus,
+    addConversation,
+    receiveIncomingConversation,
+    removeConversation
+} = conversationSlice.actions;
 export default conversationSlice.reducer;
