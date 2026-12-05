@@ -1,5 +1,7 @@
 {
   "sidebar": {
+    "settings": "Settings",
+    "close": "Close",
     "light": "Light",
     "dark": "Dark",
     "lightMode": "Light mode",

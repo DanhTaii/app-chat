@@ -1,5 +1,7 @@
 {
   "sidebar": {
+    "settings": "Tùy chọn",
+    "close": "Đóng",
     "light": "Sáng",
     "dark": "Tối",
     "lightMode": "Chế độ sáng",

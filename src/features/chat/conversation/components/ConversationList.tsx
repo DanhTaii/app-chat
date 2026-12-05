@@ -8,6 +8,10 @@ import type { ApiConversationItem, RoomModalMode } from "@/features/chat/convers
 import {setConversations, selectConversation, setUserOnlineStatus, addConversation, receiveIncomingConversation} from "@/features/chat/conversation/store/conversationSlice";
 import groupIcon from "@/shared/assets/group.svg";
 import RoomModal from "@/features/chat/conversation/components/room-modal/RoomModal.tsx";
+import UserSettingsModal from "@/app/layouts/user-settings-modal/UserSettingsModal";
+import { formatRelativeTime } from "@/shared/utils/format-date";
+import { useNow } from "@/shared/hooks/useNow";
+import { useBreakpointDown } from "@/shared/hooks/useMediaQuery";
 
 interface ConversationItem {
     id: string;
@@ -55,15 +59,6 @@ function getInitials(name: string): string {
     return trimmedName.slice(0, 2).toUpperCase();
 }
 
-function formatActionTime(actionTime: string): string {
-    if (!actionTime) return "";
-    const parts = actionTime.split(" ");
-    if (parts.length === 2) {
-        return parts[1].slice(0, 5);
-    }
-    return actionTime;
-}
-
 async function syncDirectUsersOnline(
     conversations: ApiConversationItem[],
     onStatusUpdate: (name: string, online: boolean) => void,
@@ -90,7 +85,8 @@ function mapApiToConversationItem(
     item: ApiConversationItem,
     onlineUsers: Record<string, boolean>,
     unreadCounts: Record<string, number>,
-    typeLabels: { direct: string; group: string }
+    typeLabels: { direct: string; group: string },
+    formatTime: (actionTime: string) => string
 ): ConversationItem {
     const isDirect = item.type === 0;
     const key = `${item.type}-${item.name}`;
@@ -100,7 +96,7 @@ function mapApiToConversationItem(
         type: item.type,
         initials: getInitials(item.name),
         lastMessage: item.type === 1 ? typeLabels.group : typeLabels.direct,
-        time: formatActionTime(item.actionTime),
+        time: formatTime(item.actionTime),
         unreadCount: unreadCounts[key] || undefined,
         online: isDirect ? Boolean(onlineUsers[item.name]) : false,
         isGroup: item.type === 1,
@@ -110,6 +106,8 @@ function mapApiToConversationItem(
 
 function ConversationList() {
     const {t} = useTranslation("conversation");
+    const {t: tCommon} = useTranslation("common");
+    const nowMs = useNow(15000);
     const [activeFilter, setActiveFilter] = useState<ConversationFilter>("all");
     const dispatch = useAppDispatch();
     const apiConversations = useAppSelector((state) => state.conversation.conversations);
@@ -125,6 +123,8 @@ function ConversationList() {
     const [searchCheckStatus, setSearchCheckStatus] = useState<"idle" | "checking" | "user_found" | "room_found" | "not_found">("idle");
     const [quickRoomLoading, setQuickRoomLoading] = useState<"join" | "create" | null>(null);
     const [quickRoomError, setQuickRoomError] = useState<string | null>(null);
+    const [isSettingsModalOpen, setIsSettingsModalOpen] = useState<boolean>(false);
+    const isCompactViewport = useBreakpointDown("tablet");
 
     useEffect(() => {
         if (!isLoggedIn) {
@@ -227,7 +227,13 @@ function ConversationList() {
     };
 
     const conversationItems = apiConversations.map((item) =>
-        mapApiToConversationItem(item, onlineUsers, unreadCounts, typeLabels)
+        mapApiToConversationItem(
+            item,
+            onlineUsers,
+            unreadCounts,
+            typeLabels,
+            (actionTime) => formatRelativeTime(actionTime, tCommon, nowMs)
+        )
     );
 
     const normalizedKeyword = searchKeyword.trim().toLowerCase();
@@ -411,13 +417,24 @@ function ConversationList() {
             <div className="conversation-list__top">
                 <div className="conversation-list__header">
                     <h2>{username ? t("conversation.title.greeting", { username }) : t("conversation.title.messages")}</h2>
-                    <button type="button" className="conversation-list__compose-btn"
-                            onClick={() => setIsRoomModalOpen(true)}
-                            disabled={!isLoggedIn}
-                            aria-label={t("conversation.actions.openRoomModal")}
-                            title={t("conversation.actions.openRoomModal")}>
-                        <i className="fa-regular fa-pen-to-square"></i>
-                    </button>
+                    <div className="conversation-list__header-actions">
+                        {isCompactViewport && (
+                            <button type="button" className="conversation-list__compose-btn conversation-list__settings-btn"
+                                    onClick={() => setIsSettingsModalOpen(true)}
+                                    disabled={!isLoggedIn}
+                                    aria-label={t("conversation.actions.openSettingsModal")}
+                                    title={t("conversation.actions.openSettingsModal")}>
+                                <i className="fa-solid fa-ellipsis"></i>
+                            </button>
+                        )}
+                        <button type="button" className="conversation-list__compose-btn"
+                                onClick={() => setIsRoomModalOpen(true)}
+                                disabled={!isLoggedIn}
+                                aria-label={t("conversation.actions.openRoomModal")}
+                                title={t("conversation.actions.openRoomModal")}>
+                            <i className="fa-regular fa-pen-to-square"></i>
+                        </button>
+                    </div>
                 </div>
 
                 <div className="conversation-list__search-box">
@@ -568,8 +585,10 @@ function ConversationList() {
                 emptyErrorText={t("conversation.roomModal.errorEmpty")}
                 onClose={() => setIsRoomModalOpen(false)}
                 onSubmit={handleRoomSubmit}
-                formatError={formatRoomModalError}
-            />
+                formatError={formatRoomModalError}/>
+            <UserSettingsModal
+                isOpen={isCompactViewport && isSettingsModalOpen}
+                onClose={() => setIsSettingsModalOpen(false)}/>
         </aside>
     );
 }

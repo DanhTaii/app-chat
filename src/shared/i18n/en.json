@@ -5,6 +5,16 @@
       "cancel": "Cancel",
       "delete": "Delete",
       "save": "Save"
+    },
+    "time": {
+      "justNow": "Just now",
+      "second": "{{count}}s ago",
+      "minute": "{{count}}m ago",
+      "hour": "{{count}}h ago",
+      "day": "{{count}}d ago",
+      "week": "{{count}}w ago",
+      "month": "{{count}}mo ago",
+      "year": "{{count}}y ago"
     }
   }
 }

@@ -1,66 +1,21 @@
-import { useState } from "react";
-import {useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ROUTES } from "../router/routes";
-import {
-    applyTheme,
-    getInitialTheme,
-    type Theme,
-} from "@/shared/utils/theme";
 import "./Sidebar.scss";
-import chatSocket from "../../shared/services/socket/socketService";
-import { logout as logoutApi } from "../../features/auth/session/api/sessionApi";
-import { clearSession } from "@/features/auth/session/services/authSession";
-import { logout as logoutSuccess } from "../../features/auth/store/authSlice";
-import { useAppDispatch } from "../store/hooks";
+import { useUserSettings } from "./hooks/useUserSettings";
 import logoLight from "../../shared/assets/logo-light.svg";
 import logoDark from "../../shared/assets/logo-dark.svg";
 import themeLight from "../../shared/assets/theme-light.svg";
 import themeDark from "../../shared/assets/theme-dark.svg";
 
 function Sidebar() {
-    const { t, i18n } = useTranslation("layout");
-    const currentLanguage = i18n.language === "en" ? "en" : "vi";
-    const [theme, setTheme] = useState<Theme>(getInitialTheme);
-
-    // logout
-    const [logOut, setLogOut] = useState(false);
-    const [logoutError, setLogoutError] = useState<string | null>(null);
-    const dispatch = useAppDispatch();
-    const navigate = useNavigate();
-
-    const toggleTheme = () => {
-        const nextTheme = theme === "dark" ? "light" : "dark";
-        setTheme(nextTheme);
-        applyTheme(nextTheme);
-    };
-
-    const toggleTranslateLanguage = () => {
-        const nextLanguage = currentLanguage === "en" ? "vi" : "en";
-        i18n.changeLanguage(nextLanguage);
-    };
-
-    const handleLogout = async () => {
-        if (logOut) return;
-
-        setLogOut(true);
-        setLogoutError(null);
-        try {
-            const response = await logoutApi();
-            if (response.status !== "success") {
-                throw new Error(response.mes || "Đăng xuất thất bại.");
-            }
-
-            clearSession();
-            dispatch(logoutSuccess());
-            chatSocket.disconnect();
-            navigate(ROUTES.LOGIN, { replace: true });
-        } catch (error) {
-            setLogoutError(error instanceof Error ? error.message : "Đăng xuất thất bại.");
-        } finally {
-            setLogOut(false);
-        }
-    };
+    const { t } = useTranslation("layout");
+    const {theme,
+        currentLanguage,
+        logOut,
+        logoutError,
+        toggleTheme,
+        toggleTranslateLanguage,
+        handleLogout,
+    } = useUserSettings();
 
     return (
         <aside className="sidebar">
@@ -76,7 +31,7 @@ function Sidebar() {
                     <i className="fa-solid fa-globe"></i>
                     <span>{currentLanguage.toUpperCase()}</span>
                 </button>
-                <button type="button" className="sidebar__item sidebar__item--danger" onClick={handleLogout} disabled={logOut} title={logoutError || t("sidebar.logout")}>
+                <button type="button" className="sidebar__item sidebar__item--danger" onClick={() => void handleLogout()} disabled={logOut} title={logoutError || t("sidebar.logout")}>
                     <i className="fa-solid fa-right-from-bracket"></i>
                     <span>{logOut ? "..." : t("sidebar.exit")}</span>
                 </button>
