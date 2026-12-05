@@ -11,6 +11,7 @@ import RoomModal from "@/features/chat/conversation/components/room-modal/RoomMo
 import UserSettingsModal from "@/app/layouts/user-settings-modal/UserSettingsModal";
 import { formatRelativeTime } from "@/shared/utils/format-date";
 import { useNow } from "@/shared/hooks/useNow";
+import { useBreakpointDown } from "@/shared/hooks/useMediaQuery";
 
 interface ConversationItem {
     id: string;
@@ -123,6 +124,7 @@ function ConversationList() {
     const [quickRoomLoading, setQuickRoomLoading] = useState<"join" | "create" | null>(null);
     const [quickRoomError, setQuickRoomError] = useState<string | null>(null);
     const [isSettingsModalOpen, setIsSettingsModalOpen] = useState<boolean>(false);
+    const isCompactViewport = useBreakpointDown("tablet");
 
     useEffect(() => {
         if (!isLoggedIn) {
@@ -416,13 +418,15 @@ function ConversationList() {
                 <div className="conversation-list__header">
                     <h2>{username ? t("conversation.title.greeting", { username }) : t("conversation.title.messages")}</h2>
                     <div className="conversation-list__header-actions">
-                        <button type="button" className="conversation-list__compose-btn"
-                                onClick={() => setIsSettingsModalOpen(true)}
-                                disabled={!isLoggedIn}
-                                aria-label={t("conversation.actions.openSettingsModal")}
-                                title={t("conversation.actions.openSettingsModal")}>
-                            <i className="fa-solid fa-ellipsis"></i>
-                        </button>
+                        {isCompactViewport && (
+                            <button type="button" className="conversation-list__compose-btn conversation-list__settings-btn"
+                                    onClick={() => setIsSettingsModalOpen(true)}
+                                    disabled={!isLoggedIn}
+                                    aria-label={t("conversation.actions.openSettingsModal")}
+                                    title={t("conversation.actions.openSettingsModal")}>
+                                <i className="fa-solid fa-ellipsis"></i>
+                            </button>
+                        )}
                         <button type="button" className="conversation-list__compose-btn"
                                 onClick={() => setIsRoomModalOpen(true)}
                                 disabled={!isLoggedIn}
@@ -583,7 +587,7 @@ function ConversationList() {
                 onSubmit={handleRoomSubmit}
                 formatError={formatRoomModalError}/>
             <UserSettingsModal
-                isOpen={isSettingsModalOpen}
+                isOpen={isCompactViewport && isSettingsModalOpen}
                 onClose={() => setIsSettingsModalOpen(false)}/>
         </aside>
     );
