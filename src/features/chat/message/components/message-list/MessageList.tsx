@@ -1,23 +1,27 @@
 import './MessageList.scss'
 import {useTranslation} from "react-i18next";
 import type {Message} from "@/features/chat/message/types.ts";
-import {useEffect, useRef} from "react";
+import {Fragment, useEffect, useRef} from "react";
 import {useMessage} from "@/features/chat/message/hooks/useMessage.ts";
 import MessageMedia from "@/features/chat/message/components/message-media/MessageMedia.tsx";
 import {getCloudinaryMedia} from "@/features/chat/message/utils/getCloudinaryMedia.ts";
-import {formatClockTime, formatDayMonth, formatRelativeTime} from "@/shared/utils/format-date.ts";
+import {formatClockTime, formatDayMonth, formatRelativeTime, parseAppDate} from "@/shared/utils/format-date.ts";
 import {useNow} from "@/shared/hooks/useNow.ts";
+import {getStringInitials} from "@/shared/utils/format-string.ts";
+
+const TIME_SEPARATOR_GAP_MS = 6 * 60 * 60 * 1000;
 
 type MessageGroup = {
     isSender: boolean,
     senderName: string
-    messages: Message[]
+    showTimeSeparator: boolean
+    messages: Message[],
 }
 
 // @ts-ignore
 export default function MessageList({receiverName, user, conversationType}: {
     receiverName: string;
-    user: {username: string} | null;
+    user: { username: string } | null;
     conversationType: number;
 }) {
     // 1 là room chat |
@@ -28,27 +32,45 @@ export default function MessageList({receiverName, user, conversationType}: {
 
     // ============== XỬ LÝ DANH SÁCH TIN NHẮN NHẬN TỪ API ==============
     const groupedMessages: MessageGroup[] = [];
+    // Thời gian của tin nhắn trước đó
+    let previousMessageDate: Date | null = null;
+
     // ĐẢO NGƯỢC LẠI DO DANH SÁCH TIN NHẮN LÀ MỚI Ở TRÊN ĐẦU CÒN CŨ Ở DƯỚI
     [...listMsg].reverse().forEach((msg) => {
+        // lấy ra và tính thời gian của tnhan hiện tại
+        const currentMessageDate = parseAppDate(msg.createAt);
+
+        // quyết định xem có hiển thị thanh tin nhắn không ?
+        const showTimeSeparator = Boolean(
+            previousMessageDate &&
+            currentMessageDate &&
+            currentMessageDate.getTime() - previousMessageDate.getTime() >= TIME_SEPARATOR_GAP_MS
+        );
+
         let isSender = msg.name === user?.username;
         let senderName = msg.name;
         let lastGroup = groupedMessages[groupedMessages.length - 1]
 
-        if (lastGroup && lastGroup.senderName === senderName) {
+        // nếu như thời gian cách nhau 6 tiếng thì không nhóm chúng lại
+        if (lastGroup && lastGroup.senderName === senderName && !showTimeSeparator) {
             lastGroup.messages.push(msg);
         } else {
             groupedMessages.push({
-                isSender: isSender,
-                senderName: senderName,
+                isSender,
+                senderName,
+                showTimeSeparator,
                 messages: [msg]
             });
         }
+
+        // cập nhật biến thời gian trước với giá trị của tin nhắn hiejen tại
+        previousMessageDate = currentMessageDate;
     })
 
     // console.log("MSG LISTTTTT group: ",groupedMessages);
 
     // ============== XỬ LÝ ĐA NGÔN NGỮ ==============
-    const {t} = useTranslation("message");
+    // const {t} = useTranslation("message");
     const {t: tCommon} = useTranslation("common");
     const nowMs = useNow(15000);
 
@@ -64,24 +86,33 @@ export default function MessageList({receiverName, user, conversationType}: {
 
     return (
         <div ref={listRef} className={"message-list"}>
-            <div className={"time-separator"}>
-                <i className="fa-solid fa-calendar"></i>
-                {t("message.separator.time.today")}, {formatDayMonth(listMsg[0]?.createAt) || formatDayMonth(new Date())}
-            </div>
-
             {
                 groupedMessages.map((group, index) => (
-                        <div key={index} className={group.isSender ? "sender-msg__block" : "receiver-msg__block"}>
-                            {/*HIỂN THIJ ẢNH NẾU NHƯ KHÔNG PHẢI LÀ NGƯỜI NHẬN*/}
+                    <Fragment key={index}>
+
+                        {group.showTimeSeparator && (
+                            <div className="time-separator">
+                                <i className="fa-solid fa-calendar"></i>
+                                {formatDayMonth(group.messages[0]?.createAt)}
+                            </div>
+                        )}
+
+                        <div className={group.isSender ? "sender-msg__block" : "receiver-msg__block"}>
+                            {/*HIỂN THIJ ẢNH NẾU NHƯ KHÔNG PHẢI LÀ NGƯỜI GỬI*/}
+                            {/*HIỂN THỊ AVATAR*/}
                             {
                                 !group.isSender && (
                                     <div className={"receiver-msg__avatar"}>
-                                        <img className={"img-avatar"} src="/src/shared/assets/avatar.webp"/>
+                                        <div
+                                            className="conversation-list__avatar conversation-list__avatar--primary img-avatar">
+                                            <span>{getStringInitials(group.messages[0].name, 2)}</span>
+                                        </div>
                                     </div>
                                 )
                             }
 
                             <ul className={group.isSender ? "sender-msg__list-content" : "receiver-msg__list-content"}>
+                                {/*HIỂN THỊ TÊN NGƯỜI NHẬN*/}
                                 {
                                     conversationType === 1 && (
                                         <li className={"receiver-msg__name"}>
@@ -97,12 +128,14 @@ export default function MessageList({receiverName, user, conversationType}: {
                                         return (
                                             <li key={index} className={media ? "message-media-message" : undefined}>
                                                 {media ? (<MessageMedia media={media}/>) : (
-                                                    <div className={group.isSender ? "sender-msg__content" : "receiver-msg__content"}>
+                                                    <div
+                                                        className={group.isSender ? "sender-msg__content" : "receiver-msg__content"}>
                                                         {msg.mes}
                                                     </div>
                                                 )}
                                                 {(media || index === group.messages.length - 1) && (
-                                                    <div className={`msg-time${media ? " msg-time--media" : ""}`} title={formatClockTime(msg.createAt)}>
+                                                    <div className={`msg-time${media ? " msg-time--media" : ""}`}
+                                                         title={formatClockTime(msg.createAt)}>
                                                         {formatRelativeTime(msg.createAt, tCommon, nowMs) || formatClockTime(msg.createAt)}
                                                     </div>
                                                 )}
@@ -112,6 +145,7 @@ export default function MessageList({receiverName, user, conversationType}: {
                                 }
                             </ul>
                         </div>
+                    </Fragment>
                     )
                 )
             }

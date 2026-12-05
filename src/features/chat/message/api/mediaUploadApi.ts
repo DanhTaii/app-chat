@@ -21,8 +21,8 @@ const supportedTypes: Record<string, {kind: MediaKind; format: string}> = {
 };
 
 export async function uploadMedia(file: File): Promise<UploadedMedia> {
-    const cloudName = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME?.trim();
-    const uploadPreset = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET?.trim();
+    const cloudName = import.meta.env.CLOUDINARY_CLOUD_NAME?.trim();
+    const uploadPreset = import.meta.env.CLOUDINARY_UPLOAD_PRESET?.trim();
 
     if (!cloudName || !uploadPreset) {
         throw new Error("Cloudinary chưa được cấu hình. Hãy điền CLOUD_NAME và UPLOAD_PRESET trong file .env.");
