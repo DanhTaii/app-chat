@@ -40,9 +40,9 @@ function RegisterForm() {
             placeholder="Nhập username (a-z, 0-9, _)"
             autoComplete="username"
             valid={usernameValid}
-            emptyMessage="Tên người dùng gồm chữ, số và dấu gạch dưới."
-            validMessage="Tên người dùng hợp lệ."
-            invalidMessage="Chỉ được dùng chữ, số và dấu gạch dưới."
+            emptyMessage="Tên người dùng gồm chữ, số và dấu gạch dưới"
+            validMessage="Tên người dùng hợp lệ"
+            invalidMessage="Chỉ được dùng chữ, số và dấu gạch dưới"
           />
           <PasswordInput
             name="password"
@@ -52,9 +52,9 @@ function RegisterForm() {
             autoComplete="new-password"
             placeholder="Nhập mật khẩu"
             valid={passwordValid}
-            emptyMessage="Mật khẩu cần có ít nhất 6 ký tự."
-            validMessage="Độ dài mật khẩu hợp lệ."
-            invalidMessage={`Cần thêm ${6 - password.length} ký tự nữa.`}
+            emptyMessage="Mật khẩu cần có ít nhất 6 ký tự"
+            validMessage="Độ dài mật khẩu hợp lệ"
+            invalidMessage={`Cần thêm ${6 - password.length} ký tự nữa`}
           />
           <PasswordInput
             name="confirmPassword"
@@ -64,9 +64,9 @@ function RegisterForm() {
             autoComplete="new-password"
             placeholder="Nhập lại mật khẩu"
             valid={passwordsMatch}
-            emptyMessage="Vui lòng nhập lại mật khẩu."
-            validMessage="Mật khẩu khớp."
-            invalidMessage="Mật khẩu không khớp."
+            emptyMessage="Vui lòng nhập lại mật khẩu"
+            validMessage="Mật khẩu khớp"
+            invalidMessage="Mật khẩu không khớp"
           />
 
           <AuthButton
@@ -78,7 +78,7 @@ function RegisterForm() {
           </AuthButton>
         </form>
 
-        <AuthFooter text="Đã có tài khoản?" linkText="Đăng nhập" to={ROUTES.LOGIN} />
+        {/* <AuthFooter text="Đã có tài khoản?" linkText="Đăng nhập" to={ROUTES.LOGIN} /> */}
     </>
   );
 }
