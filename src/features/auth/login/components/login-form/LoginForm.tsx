@@ -1,3 +1,4 @@
+﻿import { useTranslation } from "react-i18next";
 import AuthButton from "../../../components/AuthButton";
 import AuthInput from "../../../components/AuthInput";
 import { ROUTES } from "../../../../../app/router/routes";
@@ -6,6 +7,7 @@ import AuthFooter from "../../../components/AuthFooter";
 import { useAuth } from "../../hooks/useAuth";
 
 function LoginForm() {
+  const { t } = useTranslation("auth");
   const {
     username,
     setUsername,
@@ -26,37 +28,37 @@ function LoginForm() {
         <AuthInput
           id="login-username"
           name="username"
-          label="Tên người dùng"
+          label={t("login.username.label")}
           value={username}
           onChange={setUsername}
-          placeholder="Nhập username (a-z, 0-9, _)"
+          placeholder={t("login.username.placeholder")}
           autoComplete="username"
           valid={usernameValid}
-          emptyMessage="Tên người dùng gồm chữ, số và dấu gạch dưới"
-          validMessage="Tên người dùng hợp lệ"
-          invalidMessage="Chỉ được dùng chữ, số và dấu gạch dưới"
+          emptyMessage={t("login.username.empty")}
+          validMessage={t("login.username.valid")}
+          invalidMessage={t("login.username.invalid")}
         />
         <PasswordInput
           id="login-password"
           name="password"
-          label="Mật khẩu"
+          label={t("login.password.label")}
           value={password}
           onChange={setPassword}
           autoComplete="current-password"
-          placeholder="Nhập mật khẩu"
+          placeholder={t("login.password.placeholder")}
           valid={passwordValid}
-          emptyMessage="Mật khẩu cần có ít nhất 6 ký tự"
-          validMessage="Độ dài mật khẩu hợp lệ"
-          invalidMessage={`Cần thêm ${6 - password.length} ký tự nữa`}
+          emptyMessage={t("login.password.empty")}
+          validMessage={t("login.password.valid")}
+          invalidMessage={t("login.password.invalid", { count: 6 - password.length })}
         />
 
 
         <AuthButton
           disabled={!formValid}
           loading={loading}
-          loadingText="Đang đăng nhập..."
+          loadingText={t("login.loading")}
         >
-          Đăng nhập
+          {t("login.submit")}
         </AuthButton>
       </form>
 
@@ -66,3 +68,4 @@ function LoginForm() {
 }
 
 export default LoginForm;
+

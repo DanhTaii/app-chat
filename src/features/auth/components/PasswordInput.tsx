@@ -1,4 +1,5 @@
-import { useState, type ChangeEvent } from "react";
+﻿import { useState, type ChangeEvent } from "react";
+import { useTranslation } from "react-i18next";
 import Input from "../../../shared/components/Input";
 
 interface PasswordInputProps {
@@ -28,6 +29,7 @@ function PasswordInput({
   validMessage,
   invalidMessage,
 }: PasswordInputProps) {
+  const { t } = useTranslation("auth");
   const [showPassword, setShowPassword] = useState(false);
   const inputId = id ?? name;
   const message = value.length === 0 ? emptyMessage : valid ? validMessage : invalidMessage;
@@ -51,7 +53,7 @@ function PasswordInput({
           className="auth-form__password-toggle"
           type="button"
           onClick={() => setShowPassword((shown) => !shown)}
-          aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+          aria-label={showPassword ? t("passwordInput.hide") : t("passwordInput.show")}
           aria-pressed={showPassword}
         >
           {showPassword ? (
@@ -69,3 +71,4 @@ function PasswordInput({
 }
 
 export default PasswordInput;
+

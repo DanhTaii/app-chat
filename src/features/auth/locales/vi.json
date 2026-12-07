@@ -1,4 +1,4 @@
-{
+﻿{
   "auth": {
     "title": {
       "login": "Đăng nhập",
@@ -16,5 +16,65 @@
       "identifier": "name@example.edu.vn",
       "password": "Nhập mật khẩu"
     }
+  },
+  "page": {
+    "ariaLabel": "Đăng nhập hoặc tạo tài khoản",
+    "loginTitle": "Có tài khoản rồi?",
+    "loginDescription": "Hãy đăng nhập để tiếp tục cuộc trò chuyện",
+    "loginAction": "Đăng nhập",
+    "registerTitle": "Chưa có tài khoản?",
+    "registerDescription": "Hãy tạo tài khoản để bắt đầu cuộc trò chuyện",
+    "registerAction": "Tạo tài khoản"
+  },
+  "login": {
+    "title": "Đăng nhập",
+    "description": "Vui lòng nhập thông tin tài khoản",
+    "username": {
+      "label": "Tên người dùng",
+      "placeholder": "Nhập username (a-z, 0-9, _)",
+      "empty": "Tên người dùng gồm chữ, số và dấu gạch dưới",
+      "valid": "Tên người dùng hợp lệ",
+      "invalid": "Chỉ được dùng chữ, số và dấu gạch dưới"
+    },
+    "password": {
+      "label": "Mật khẩu",
+      "placeholder": "Nhập mật khẩu",
+      "empty": "Mật khẩu cần có ít nhất 6 ký tự",
+      "valid": "Độ dài mật khẩu hợp lệ",
+      "invalid": "Cần thêm {{count}} ký tự nữa"
+    },
+    "submit": "Đăng nhập",
+    "loading": "Đang đăng nhập..."
+  },
+  "register": {
+    "title": "Đăng ký",
+    "description": "Tạo tài khoản mới để bắt đầu",
+    "username": {
+      "label": "Tên người dùng",
+      "placeholder": "Nhập username (a-z, 0-9, _)",
+      "empty": "Tên người dùng gồm chữ, số và dấu gạch dưới",
+      "valid": "Tên người dùng hợp lệ",
+      "invalid": "Chỉ được dùng chữ, số và dấu gạch dưới"
+    },
+    "password": {
+      "label": "Mật khẩu",
+      "placeholder": "Nhập mật khẩu",
+      "empty": "Mật khẩu cần có ít nhất 6 ký tự",
+      "valid": "Độ dài mật khẩu hợp lệ",
+      "invalid": "Cần thêm {{count}} ký tự nữa"
+    },
+    "confirmPassword": {
+      "label": "Xác nhận mật khẩu",
+      "placeholder": "Nhập lại mật khẩu",
+      "empty": "Vui lòng nhập lại mật khẩu",
+      "valid": "Mật khẩu khớp",
+      "invalid": "Mật khẩu không khớp"
+    },
+    "submit": "Đăng ký tài khoản",
+    "loading": "Đang đăng ký..."
+  },
+  "passwordInput": {
+    "hide": "Ẩn mật khẩu",
+    "show": "Hiện mật khẩu"
   }
 }
