@@ -336,6 +336,15 @@
   color: var(--color-on-primary);
   font-size: var(--font-size-36px);
 }
+
+.auth-slider__brand-icon {
+  margin-bottom: 15px;
+  display: block;
+  width: 96px;
+  height: 96px;
+  filter: drop-shadow(0 8px 16px rgb(2 6 23 / 18%));
+}
+
 .auth-slider__overlay-panel p {
   width: 100%;
   max-width: none;
