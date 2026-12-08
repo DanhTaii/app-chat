@@ -1,8 +1,7 @@
-import {createBrowserRouter, Navigate} from "react-router-dom";
+﻿import {createBrowserRouter, Navigate} from "react-router-dom";
 import MainLayout from "../layouts/MainLayout";
 import {ROUTES} from "./routes";
-import LoginPage from "../../features/auth/pages/login-page";
-import RegisterPage from "../../features/auth/pages/register-page";
+import AuthPage from "../../features/auth/pages/auth-page";
 import ChatPage from "../../features/chat/pages/chat-page";
 import NotFoundPage from "../../shared/pages/not-found";
 import ErrorPage from "../../shared/pages/error-page";
@@ -27,7 +26,7 @@ export const router = createBrowserRouter([
             },
             {
                 path: ROUTES.REGISTER,
-                element: <RegisterPage/>,
+                element: <LoginCheckingPage/>,
             },
             {
                 path: ROUTES.CHAT,
@@ -52,5 +51,6 @@ function ReloginCheckingPage() {
 
 function LoginCheckingPage() {
     const isLoggedIn = useAppSelector((state) => state.auth.isLoggedIn);
-    return isLoggedIn ? <Navigate to={ROUTES.CHAT} replace/> : <LoginPage/>;
+    return isLoggedIn ? <Navigate to={ROUTES.CHAT} replace/> : <AuthPage/>;
 }
+

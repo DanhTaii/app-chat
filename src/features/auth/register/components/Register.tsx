@@ -1,11 +1,13 @@
+﻿import { useTranslation } from "react-i18next";
 import AuthLayout from "../../components/AuthLayout";
 import RegisterForm from "./register-form/RegisterForm";
 
 function Register() {
+  const { t } = useTranslation("auth");
   return (
     <AuthLayout
-      title="Đăng ký"
-      description="Tạo tài khoản mới để bắt đầu"
+      title={t("register.title")}
+      description={t("register.description")}
     >
       <RegisterForm />
     </AuthLayout>
@@ -13,3 +15,4 @@ function Register() {
 }
 
 export default Register;
+

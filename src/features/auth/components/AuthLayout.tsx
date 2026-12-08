@@ -9,13 +9,11 @@ interface AuthLayoutProps {
 
 function AuthLayout({ title, description, children }: AuthLayoutProps) {
   return (
-    <div className="auth-page">
-      <div className="auth-panel">
-        <AuthHeader title={title} description={description} />
-        <section className="auth-card" aria-labelledby="auth-title">
-          {children}
-        </section>
-      </div>
+    <div className="auth-panel">
+      <AuthHeader title={title} description={description} />
+      <section className="auth-card" aria-labelledby="auth-title">
+        {children}
+      </section>
     </div>
   );
 }

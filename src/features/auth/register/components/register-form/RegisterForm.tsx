@@ -1,4 +1,5 @@
-﻿import AuthButton from "../../../components/AuthButton";
+﻿import { useTranslation } from "react-i18next";
+import AuthButton from "../../../components/AuthButton";
 import AuthInput from "../../../components/AuthInput";
 import { ROUTES } from "../../../../../app/router/routes";
 import { useRegister } from "../../hooks/useRegister";
@@ -6,6 +7,7 @@ import PasswordInput from "../../../components/PasswordInput";
 import AuthFooter from "../../../components/AuthFooter";
 
 function RegisterForm() {
+  const { t } = useTranslation("auth");
   const {
     username,
     setUsername,
@@ -34,53 +36,54 @@ function RegisterForm() {
           <AuthInput
             id="register-username"
             name="username"
-            label="Tên người dùng"
+            label={t("register.username.label")}
             value={username}
             onChange={setUsername}
-            placeholder="Nhập username (a-z, 0-9, _)"
+            placeholder={t("register.username.placeholder")}
             autoComplete="username"
             valid={usernameValid}
-            emptyMessage="Tên người dùng gồm chữ, số và dấu gạch dưới."
-            validMessage="Tên người dùng hợp lệ."
-            invalidMessage="Chỉ được dùng chữ, số và dấu gạch dưới."
+            emptyMessage={t("register.username.empty")}
+            validMessage={t("register.username.valid")}
+            invalidMessage={t("register.username.invalid")}
           />
           <PasswordInput
             name="password"
-            label="Mật khẩu"
+            label={t("register.password.label")}
             value={password}
             onChange={setPassword}
             autoComplete="new-password"
-            placeholder="Nhập mật khẩu"
+            placeholder={t("register.password.placeholder")}
             valid={passwordValid}
-            emptyMessage="Mật khẩu cần có ít nhất 6 ký tự."
-            validMessage="Độ dài mật khẩu hợp lệ."
-            invalidMessage={`Cần thêm ${6 - password.length} ký tự nữa.`}
+            emptyMessage={t("register.password.empty")}
+            validMessage={t("register.password.valid")}
+            invalidMessage={t("register.password.invalid", { count: 6 - password.length })}
           />
           <PasswordInput
             name="confirmPassword"
-            label="Xác nhận mật khẩu"
+            label={t("register.confirmPassword.label")}
             value={confirmPassword}
             onChange={setConfirmPassword}
             autoComplete="new-password"
-            placeholder="Nhập lại mật khẩu"
+            placeholder={t("register.confirmPassword.placeholder")}
             valid={passwordsMatch}
-            emptyMessage="Vui lòng nhập lại mật khẩu."
-            validMessage="Mật khẩu khớp."
-            invalidMessage="Mật khẩu không khớp."
+            emptyMessage={t("register.confirmPassword.empty")}
+            validMessage={t("register.confirmPassword.valid")}
+            invalidMessage={t("register.confirmPassword.invalid")}
           />
 
           <AuthButton
             disabled={!formValid}
             loading={loading}
-            loadingText="Đang đăng ký..."
+            loadingText={t("register.loading")}
           >
-            Đăng ký tài khoản
+            {t("register.submit")}
           </AuthButton>
         </form>
 
-        <AuthFooter text="Đã có tài khoản?" linkText="Đăng nhập" to={ROUTES.LOGIN} />
+        {/* <AuthFooter text="Đã có tài khoản?" linkText="Đăng nhập" to={ROUTES.LOGIN} /> */}
     </>
   );
 }
 
 export default RegisterForm;
+
