@@ -2,22 +2,35 @@
 @use "../../../../../shared/assets/styles/mixins" as mixins;
 
 .message-list {
-  padding: 30px;
+  padding: 0 30px;
   flex: 1;
   width: 100%;
   min-height: 0;
   overflow-y: auto;
 
   .time-separator {
-    width: fit-content;
-    margin: 0 auto;
+    @include mixins.flex-layout($align: center, $justify: center);
+    width: 80%;
+    margin: 30px auto;
 
-    background-color: var(--color-raised-surface-background);
-    border-radius: 10px;
-    padding: 5px 10px;
+    &::before,
+    &::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      width: 20%;
+      background-color: var(--color-chat-placeholder);
+    }
 
-    i {
-      margin-right: 10px;
+    .time-badge {
+      background-color: var(--color-raised-surface-background);
+      border-radius: 10px;
+      padding: 5px 10px;
+      margin: 0 20px;
+
+      i {
+        margin-right: 10px;
+      }
     }
   }
 

@@ -56,7 +56,7 @@ export function useMessage(receiver: string, page: number, conversationType: num
 
         getListMessage();
 
-    }, [dispatch, receiver, conversationType])
+    }, [dispatch, receiver, conversationType, page])
 
     return {conversations};
 }

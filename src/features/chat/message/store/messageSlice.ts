@@ -41,20 +41,49 @@ const messageSlice = createSlice({
         },
 
         loadPeopleMessages: (state, action) => {
-            const {name, messages} = action.payload;
-            state.conversations[name] = {
-                type: 0,
-                messages
+            const {name, messages, page} = action.payload;
+            if (!state.conversations[name]) {
+                state.conversations[name] = {
+                    type: 0,
+                    messages: []
+                };
+            }
+            // console.log(action.payload)
+            // neeus như chưa có thì to mới
+            if (page === 1) {
+                state.conversations[name] = {
+                    type: 0,
+                    messages,
+                }
+            } else {
+                // nếu đã có trang 1 thì thực hiện thêm tiếp vao
+                // truyền dữ liệu vào cuối mảng
+                state.conversations[name].messages.push(...messages);
             }
         },
 
         loadRoomMessages: (state, action) => {
-            const {name, user, messages} = action.payload
-            state.conversations[name] = {
-                type: 1,
-                name,
-                user,
-                messages
+            const {name, user, messages, page} = action.payload
+            if (!state.conversations[name]) {
+                state.conversations[name] = {
+                    type: 1,
+                    name,
+                    user,
+                    messages: []
+                };
+            }
+            // console.log("payload",action.payload)
+            // neeus như chưa có thì to mới
+            if (page === 1) {
+                state.conversations[name] = {
+                    type: 1,
+                    name,
+                    user,
+                    messages
+                }
+            } else {
+                // nếu đã có trang 1 thì thực hiện thêm tiếp vao
+                state.conversations[name].messages.push(...messages);
             }
         },
 

@@ -1,11 +1,16 @@
 import './MessageList.scss'
 import {useTranslation} from "react-i18next";
 import type {Message} from "@/features/chat/message/types.ts";
-import {Fragment, useEffect, useRef} from "react";
+import {Fragment, useEffect, useRef, useState} from "react";
 import {useMessage} from "@/features/chat/message/hooks/useMessage.ts";
 import MessageMedia from "@/features/chat/message/components/message-media/MessageMedia.tsx";
 import {getCloudinaryMedia} from "@/features/chat/message/utils/getCloudinaryMedia.ts";
-import {formatClockTime, formatDayMonth, formatRelativeTime, parseAppDate} from "@/shared/utils/format-date.ts";
+import {
+    formatClockTime,
+    formatDayMonthYear,
+    formatRelativeTime,
+    parseAppDate
+} from "@/shared/utils/format-date.ts";
 import {useNow} from "@/shared/hooks/useNow.ts";
 import {getStringInitials} from "@/shared/utils/format-string.ts";
 
@@ -18,16 +23,18 @@ type MessageGroup = {
     messages: Message[],
 }
 
-// @ts-ignore
-export default function MessageList({receiverName, user, conversationType}: {
+type MessageListProps = {
     receiverName: string;
     user: { username: string } | null;
     conversationType: number;
-}) {
+}
+
+// @ts-ignore
+export default function MessageList({receiverName, user, conversationType}: MessageListProps) {
     // 1 là room chat |
     // 0 là people chat
-
-    const {conversations} = useMessage(receiverName, 1, conversationType);
+    const [page, setPage] = useState(1);
+    const {conversations} = useMessage(receiverName, page, conversationType);
     const listMsg = conversations.messages ?? []
 
     // ============== XỬ LÝ DANH SÁCH TIN NHẮN NHẬN TỪ API ==============
@@ -42,9 +49,11 @@ export default function MessageList({receiverName, user, conversationType}: {
 
         // quyết định xem có hiển thị thanh tin nhắn không ?
         const showTimeSeparator = Boolean(
-            previousMessageDate &&
-            currentMessageDate &&
-            currentMessageDate.getTime() - previousMessageDate.getTime() >= TIME_SEPARATOR_GAP_MS
+            !previousMessageDate || (
+                previousMessageDate &&
+                currentMessageDate &&
+                currentMessageDate.getTime() - previousMessageDate.getTime() >= TIME_SEPARATOR_GAP_MS
+            )
         );
 
         let isSender = msg.name === user?.username;
@@ -74,10 +83,12 @@ export default function MessageList({receiverName, user, conversationType}: {
     const {t: tCommon} = useTranslation("common");
     const nowMs = useNow(15000);
 
-    // XỬ LÝ TỰ ĐỘNG CUỘN XUỐNG DƯỚI
-    const listRef = useRef<HTMLDivElement>(null);
+    // ---------------------- XỬ LÝ TỰ ĐỘNG CUỘN XUỐNG DƯỚI
+    // Lưu ther div cha đang chưa toàn bộ message list
+    const messageListContainerRef = useRef<HTMLDivElement>(null);
+
     useEffect(() => {
-        const list = listRef.current;
+        const list = messageListContainerRef.current;
 
         if (list && listMsg.length > 0) {
             list.scrollTop = list.scrollHeight;
@@ -85,67 +96,69 @@ export default function MessageList({receiverName, user, conversationType}: {
     }, [listMsg]);
 
     return (
-        <div ref={listRef} className={"message-list"}>
+        <div ref={messageListContainerRef} className={"message-list"}>
             {
                 groupedMessages.map((group, index) => (
-                    <Fragment key={index}>
+                        <Fragment key={index}>
 
-                        {group.showTimeSeparator && (
-                            <div className="time-separator">
-                                <i className="fa-solid fa-calendar"></i>
-                                {formatDayMonth(group.messages[0]?.createAt)}
-                            </div>
-                        )}
+                            {group.showTimeSeparator && (
+                                <div className="time-separator">
+                                    <span className="time-badge">
+                                        <i className="fa-solid fa-calendar"></i>
+                                        {formatDayMonthYear(group.messages[0]?.createAt)}
+                                    </span>
+                                </div>
+                            )}
 
-                        <div className={group.isSender ? "sender-msg__block" : "receiver-msg__block"}>
-                            {/*HIỂN THIJ ẢNH NẾU NHƯ KHÔNG PHẢI LÀ NGƯỜI GỬI*/}
-                            {/*HIỂN THỊ AVATAR*/}
-                            {
-                                !group.isSender && (
-                                    <div className={"receiver-msg__avatar"}>
-                                        <div
-                                            className="conversation-list__avatar conversation-list__avatar--primary img-avatar">
-                                            <span>{getStringInitials(group.messages[0].name, 2)}</span>
-                                        </div>
-                                    </div>
-                                )
-                            }
-
-                            <ul className={group.isSender ? "sender-msg__list-content" : "receiver-msg__list-content"}>
-                                {/*HIỂN THỊ TÊN NGƯỜI NHẬN*/}
+                            <div className={group.isSender ? "sender-msg__block" : "receiver-msg__block"}>
+                                {/*HIỂN THIJ ẢNH NẾU NHƯ KHÔNG PHẢI LÀ NGƯỜI GỬI*/}
+                                {/*HIỂN THỊ AVATAR*/}
                                 {
-                                    conversationType === 1 && !group.isSender && (
-                                        <li className={"receiver-msg__name"}>
-                                            <div className={"receiver-msg__name"}>
-                                                {group.messages[0].name}
+                                    !group.isSender && (
+                                        <div className={"receiver-msg__avatar"}>
+                                            <div
+                                                className="conversation-list__avatar conversation-list__avatar--primary img-avatar">
+                                                <span>{getStringInitials(group.messages[0].name, 2)}</span>
                                             </div>
-                                        </li>
+                                        </div>
                                     )
                                 }
-                                {
-                                    group.messages.map((msg, index) => {
-                                        const media = getCloudinaryMedia(msg.mes);
-                                        return (
-                                            <li key={index} className={media ? "message-media-message" : undefined}>
-                                                {media ? (<MessageMedia media={media}/>) : (
-                                                    <div
-                                                        className={group.isSender ? "sender-msg__content" : "receiver-msg__content"}>
-                                                        {msg.mes}
-                                                    </div>
-                                                )}
-                                                {(media || index === group.messages.length - 1) && (
-                                                    <div className={`msg-time${media ? " msg-time--media" : ""}`}
-                                                         title={formatClockTime(msg.createAt)}>
-                                                        {formatRelativeTime(msg.createAt, tCommon, nowMs) || formatClockTime(msg.createAt)}
-                                                    </div>
-                                                )}
+
+                                <ul className={group.isSender ? "sender-msg__list-content" : "receiver-msg__list-content"}>
+                                    {/*HIỂN THỊ TÊN NGƯỜI NHẬN*/}
+                                    {
+                                        conversationType === 1 && !group.isSender && (
+                                            <li className={"receiver-msg__name"}>
+                                                <div className={"receiver-msg__name"}>
+                                                    {group.messages[0].name}
+                                                </div>
                                             </li>
-                                        );
-                                    })
-                                }
-                            </ul>
-                        </div>
-                    </Fragment>
+                                        )
+                                    }
+                                    {
+                                        group.messages.map((msg, index) => {
+                                            const media = getCloudinaryMedia(msg.mes);
+                                            return (
+                                                <li key={index} className={media ? "message-media-message" : undefined}>
+                                                    {media ? (<MessageMedia media={media}/>) : (
+                                                        <div
+                                                            className={group.isSender ? "sender-msg__content" : "receiver-msg__content"}>
+                                                            {msg.mes}
+                                                        </div>
+                                                    )}
+                                                    {(media || index === group.messages.length - 1) && (
+                                                        <div className={`msg-time${media ? " msg-time--media" : ""}`}
+                                                             title={formatClockTime(msg.createAt)}>
+                                                            {formatRelativeTime(msg.createAt, tCommon, nowMs) || formatClockTime(msg.createAt)}
+                                                        </div>
+                                                    )}
+                                                </li>
+                                            );
+                                        })
+                                    }
+                                </ul>
+                            </div>
+                        </Fragment>
                     )
                 )
             }
