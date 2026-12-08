@@ -1,8 +1,18 @@
-import type {MediaKind, UploadedMedia} from "@/features/chat/message/types.ts";
+import type {MediaKind, UploadedMedia, MediaUploadContext} from "@/features/chat/message/types.ts";
 
 const IMAGE_MAX_SIZE = 10 * 1024 * 1024; // 10MB
 const VIDEO_MAX_SIZE = 50 * 1024 * 1024; // 50MB
 const FILE_MAX_SIZE = 20 * 1024 * 1024; // 20MB
+
+
+// tạo đg dẫn folder trên cloudinary 
+// type = 0 thì cá nhân
+// type=khác(1) thì group
+function getAssetFolder({senderName, receiverName, conversationType}: MediaUploadContext): string {
+    return conversationType === 0
+        ? `chat/direct/${receiverName}/${senderName}`
+        : `chat/group/${receiverName}/${senderName}`;
+}
 
 // dinh dang ho tro
 const supportedTypes: Record<string, {kind: MediaKind; format: string}> = {
@@ -20,9 +30,10 @@ const supportedTypes: Record<string, {kind: MediaKind; format: string}> = {
     "text/plain": {kind: "file", format: "txt"},
 };
 
-export async function uploadMedia(file: File): Promise<UploadedMedia> {
+export async function uploadMedia(file: File, context: MediaUploadContext): Promise<UploadedMedia> {
     const cloudName = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME?.trim();
     const uploadPreset = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET?.trim();
+    const folderMode = import.meta.env.VITE_CLOUDINARY_FOLDER_MODE?.trim();
 
     if (!cloudName || !uploadPreset) {
         throw new Error("Cloudinary chưa được cấu hình. Hãy điền CLOUD_NAME và UPLOAD_PRESET trong file .env.");
@@ -52,6 +63,13 @@ export async function uploadMedia(file: File): Promise<UploadedMedia> {
     formData.append("file", file);
     formData.append("upload_preset", uploadPreset);
     formData.append("filename", file.name);
+
+    const assetFolder = getAssetFolder(context);
+    formData.append(folderMode === "fixed" ? "folder" : "asset_folder", assetFolder);
+    formData.append(
+        "context",
+        `sender=${context.senderName}|recipient=${context.receiverName}|conversation_type=${context.conversationType === 1 ? "group" : "direct"}`,
+    );
 
     let response: Response;
     try {

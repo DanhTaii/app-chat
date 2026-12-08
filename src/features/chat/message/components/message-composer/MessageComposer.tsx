@@ -49,7 +49,16 @@ export default function MessageComposer({receiverName, user, conversationType}: 
         if (!file) return;
 
         setMediaSendError(null);
-        const uploadedMedia = await uploadFile(file);
+        if (!user?.username || !receiverName || (conversationType !== 0 && conversationType !== 1)) {
+            setMediaSendError("Không xác định được người gửi hoặc cuộc trò chuyện để lưu tệp.");
+            return;
+        }
+
+        const uploadedMedia = await uploadFile(file, {
+            senderName: user.username,
+            receiverName,
+            conversationType,
+        });
         if (!uploadedMedia) return;
 
         try {

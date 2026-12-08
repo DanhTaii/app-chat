@@ -12,6 +12,12 @@ export interface Message {
 
 export type MediaKind = "image" | "video" | "file";
 
+export interface MediaUploadContext {
+    senderName: string;
+    receiverName: string;
+    conversationType: 0 | 1;
+}
+
 export interface UploadedMedia {
     url: string;
     kind: MediaKind;
