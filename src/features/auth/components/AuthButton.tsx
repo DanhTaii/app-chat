@@ -1,5 +1,5 @@
-import type { ReactNode } from "react";
-import Button from "../../../shared/components/button.tsx";
+﻿import type { ReactNode } from "react";
+import Button from "../../../shared/components/Button.tsx";
 
 interface AuthButtonProps {
   children: ReactNode;
@@ -22,3 +22,4 @@ function AuthButton({ children, loadingText, loading, disabled }: AuthButtonProp
 }
 
 export default AuthButton;
+

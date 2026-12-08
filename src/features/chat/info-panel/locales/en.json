@@ -19,7 +19,8 @@
     },
     "empty": {
       "filtered": "There are no items in this category",
-      "files": "No files attached yet"
+      "files": "No files attached yet",
+      "image-video": "No images/videos attached yet"
     },
     "error": {
       "leave-owner": "Group owner cannot leave the group.",

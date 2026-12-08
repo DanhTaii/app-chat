@@ -1,4 +1,4 @@
-{
+﻿{
   "auth": {
     "title": {
       "login": "Login",
@@ -14,7 +14,67 @@
     },
     "placeholder": {
       "identifier": "name@example.edu.vn",
-      "password": "Enter your password"
+      "password": "Enter password"
     }
+  },
+  "page": {
+    "ariaLabel": "Login or create an account",
+    "loginTitle": "Already have an account?",
+    "loginDescription": "Log in to continue your conversation",
+    "loginAction": "Log in",
+    "registerTitle": "Don't have an account?",
+    "registerDescription": "Create an account to start a conversation",
+    "registerAction": "Create account"
+  },
+  "login": {
+    "title": "Login",
+    "description": "Please enter your account information",
+    "username": {
+      "label": "Username",
+      "placeholder": "Enter username (a-z, 0-9, _)",
+      "empty": "Username contains letters, numbers, and underscores",
+      "valid": "Username is valid",
+      "invalid": "Only letters, numbers, and underscores are allowed"
+    },
+    "password": {
+      "label": "Password",
+      "placeholder": "Enter password",
+      "empty": "Password must be at least 6 characters",
+      "valid": "Password length is valid",
+      "invalid": "{{count}} more characters"
+    },
+    "submit": "Log in",
+    "loading": "Log in..."
+  },
+  "register": {
+    "title": "Create account",
+    "description": "Create a new account to get started",
+    "username": {
+      "label": "Username",
+      "placeholder": "Enter username (a-z, 0-9, _)",
+      "empty": "Username contains letters, numbers, and underscores",
+      "valid": "Username is valid",
+      "invalid": "Only letters, numbers, and underscores are allowed"
+    },
+    "password": {
+      "label": "Password",
+      "placeholder": "Enter password",
+      "empty": "Password must be at least 6 characters",
+      "valid": "Password length is valid",
+      "invalid": "{{count}} more characters"
+    },
+    "confirmPassword": {
+      "label": "Confirm password",
+      "placeholder": "Re-enter password",
+      "empty": "Please re-enter your password",
+      "valid": "Passwords match",
+      "invalid": "Passwords do not match"
+    },
+    "submit": "Sign up",
+    "loading": "Sign up..."
+  },
+  "passwordInput": {
+    "hide": "Hide password",
+    "show": "Show password"
   }
 }

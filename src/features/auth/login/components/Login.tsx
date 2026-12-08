@@ -1,11 +1,13 @@
+﻿import { useTranslation } from "react-i18next";
 import AuthLayout from "../../components/AuthLayout";
 import LoginForm from "./login-form/LoginForm";
 
 function Login() {
+  const { t } = useTranslation("auth");
   return (
     <AuthLayout
-      title="Đăng nhập"
-      description="Vui lòng nhập thông tin tài khoản"
+      title={t("login.title")}
+      description={t("login.description")}
     >
       <LoginForm />
     </AuthLayout>
@@ -13,3 +15,4 @@ function Login() {
 }
 
 export default Login;
+
