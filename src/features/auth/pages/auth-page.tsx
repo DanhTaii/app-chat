@@ -7,6 +7,8 @@ import { useUserSettings } from "../../../app/layouts/hooks/useUserSettings";
 import Login from "../login/components/Login";
 import Register from "../register/components/Register";
 import Button from "../../../shared/components/Button";
+import appIcon from "../../../shared/assets/logo-light.svg";
+// import darkAppIcon from "../../../shared/assets/logo-dark.svg";
 
 function AuthPage() {
   const location = useLocation();
@@ -14,6 +16,7 @@ function AuthPage() {
   const { t } = useTranslation("layout");
   const { t: tAuth } = useTranslation("auth");
   const { theme, currentLanguage, toggleTheme, toggleTranslateLanguage } = useUserSettings();
+  // const appIcon = theme === "dark" ? darkAppIcon : lightAppIcon;
   const [isRegister, setIsRegister] = useState(location.pathname === ROUTES.REGISTER);
 
   function showLogin() {
@@ -59,6 +62,7 @@ function AuthPage() {
         <div className="auth-slider__overlay-container" aria-live="polite">
           <div className="auth-slider__overlay">
             <section className="auth-slider__overlay-panel auth-slider__overlay-left">
+                <img className="auth-slider__brand-icon" src={appIcon} alt="" aria-hidden="true" />
               <h2>{tAuth("page.loginTitle")}</h2>
               <p>{tAuth("page.loginDescription")}</p>
               <Button variant="outline" className="auth-slider__toggle"  onClick={showLogin}>
@@ -66,6 +70,7 @@ function AuthPage() {
               </Button>
             </section>
             <section className="auth-slider__overlay-panel auth-slider__overlay-right">
+                <img className="auth-slider__brand-icon" src={appIcon} alt="" aria-hidden="true" />
               <h2>{tAuth("page.registerTitle")}</h2>
               <p>{tAuth("page.registerDescription")}</p>
               <Button variant="outline" className="auth-slider__toggle" onClick={showRegister}>
