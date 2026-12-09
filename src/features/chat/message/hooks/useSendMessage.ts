@@ -4,6 +4,7 @@ import {
 } from "@/features/chat/message/store/messageSlice.ts";
 import {useAppDispatch} from "@/app/store/hooks.ts";
 import {sendMessageRoom, sendMessageSingle} from "@/features/chat/message/api/messageApi.ts";
+import {addConversation} from "@/features/chat/conversation/store/conversationSlice.ts";
 
 export function useSendMessage(receiverName: string, senderName: string, conversationType: number) {
     const dispatch = useAppDispatch();
@@ -56,6 +57,12 @@ export function useSendMessage(receiverName: string, senderName: string, convers
                     }
                 }));
             }
+
+            // Thêm vào conversation (bên conversation sẽ kiểm tra tồn tại)
+            dispatch(addConversation({
+                name: receiverName,
+                type: conversationType as 0 | 1
+            }));
 
             return true;
         } catch (e) {

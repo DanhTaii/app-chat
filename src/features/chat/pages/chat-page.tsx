@@ -12,7 +12,7 @@ import {cancelCall, createCall, listenCallStatus} from "@/features/chat/video-ca
 
 // chỉ ghép Conversation và Message
 function ChatPage() {
-    const [isInfoOpen, setIsInfoOpen] = useState(true);
+    const [isInfoOpen, setIsInfoOpen] = useState(false);
 
     // 1 là room chat |
     // 0 là people chat

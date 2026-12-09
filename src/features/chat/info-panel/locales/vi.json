@@ -4,7 +4,9 @@
       "conversation-info": "Thông tin hội thoại",
       "image-video": "Ảnh / Video",
       "all-media": "Ảnh, video và tệp",
-      "file": "Tài liệu đính kèm"
+      "file": "Tài liệu đính kèm",
+      "members": "Thành viên",
+      "storage": "Kho lưu trữ"
     },
     "button": {
       "watch-all": "Xem tất cả",
@@ -25,6 +27,10 @@
     "error": {
       "leave-owner": "Chủ nhóm không thể tự rời khỏi nhóm.",
       "leave-default": "Không thể rời nhóm, vui lòng thử lại."
+    },
+    "role": {
+      "leader": "Trưởng nhóm",
+      "member": "Thành viên"
     }
   }
 }

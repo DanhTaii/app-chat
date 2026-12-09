@@ -80,3 +80,10 @@ export function formatDayMonth(value?: string | number | Date | null): string {
   const pad = (num: number) => String(num).padStart(2, "0");
   return `${pad(date.getDate())}/${pad(date.getMonth() + 1)}`;
 }
+
+export function formatDayMonthYear(value?: string | number | Date | null): string {
+  const date = parseAppDate(value);
+  if (!date) return "";
+  const pad = (num: number) => String(num).padStart(2, "0");
+  return `${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${pad(date.getFullYear())}`;
+}

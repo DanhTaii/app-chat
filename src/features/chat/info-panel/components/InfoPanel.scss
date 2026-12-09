@@ -4,14 +4,25 @@
 .info-panel {
   @include mixins.flex-layout($align: stretch, $direction: column);
   height: 100%;
-  min-height: 0;
-  overflow-x: hidden;
-  overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--color-muted-text) transparent;
   background-color: var(--color-conversation-panel-background);
   border-left: 1px solid var(--color-border);
   padding: 10px;
+
+  &__content {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-muted-text) transparent;
+  }
+
+  &__bottom {
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px solid var(--color-border);
+  }
 
   hr {
     border: none;
@@ -21,6 +32,10 @@
   .title-container {
     text-align: center;
     //padding: 10px;
+    h3 {
+      font-weight: var(--font-weight-bold);
+      font-size: var(--font-size-24px);
+    }
   }
 
   .user-info {
@@ -47,7 +62,18 @@
     .username__container {
       margin-top: 10px;
       font-size: var(--font-size-24px);
-      @include mixins.flex-layout($gap: 10px);
+
+      width: 100%;
+      min-width: 0;
+      @include mixins.flex-layout($justify: center, $gap: 10px);
+
+      .name {
+        //cho hiện . . .  nếu như chữ quá dài
+        text-overflow: ellipsis;
+        min-width: 0;
+        overflow: hidden;
+        white-space: nowrap;
+      }
 
       i {
         font-size: var(--font-size-large);
@@ -59,16 +85,17 @@
     }
   }
 
-  
+
   @mixin title {
     font-weight: var(--font-weight-bold);
     font-size: var(--font-size-extra-large);
   }
 
   .resource__image {
-          
+
     .title {
       @include title;
+      margin-bottom: 10px;
     }
 
     .resource__media-list {
@@ -140,12 +167,16 @@
       margin-top: 10px;
     }
 
-  }
-
-  &__bottom {
-    margin-top: auto;
-    padding-top: 10px;
-    border-top: 1px solid var(--color-border);
+    .group-member__total {
+      @include mixins.flex-layout($align: center, $gap: 7px, $justify: flex-start);
+      background-color: var(--color-conversation-panel-background);
+      color: var(--color-muted-text);
+      margin: 0;
+      padding: 12px;
+      &:hover {
+        background-color: var(--color-hover);
+      }
+    }
   }
 
   &__leave-error {
@@ -193,15 +224,19 @@
 }
 
 .info-panel__media-header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+  @include mixins.flex-layout($align: center, $justify: flex-start);
+  position: relative;
   padding: 4px 0 14px;
   border-bottom: 1px solid var(--color-border);
 
   h3 {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
     margin: 0;
-    font-size: var(--font-size-large);
+    font-size: var(--font-size-24px);
+    font-weight: var(--font-weight-bold);
+    white-space: nowrap;
   }
 }
 
@@ -311,4 +346,21 @@
 .media-gallery__empty {
   grid-column: 1 / -1;
   color: var(--color-muted-text);
+}
+
+.list-users__group {
+  @include mixins.flex-layout($align: center, $justify: flex-start, $gap: 10px);
+  padding: 10px;
+
+  .member-info {
+    .member-role {
+      color: var(--color-muted-text);
+    }
+  }
+}
+
+.total-list-member {
+  margin: 10px;
+  font-size: var(--font-size-extra-large);
+  font-weight: var(--font-weight-bold);
 }

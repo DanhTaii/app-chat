@@ -1,140 +1,188 @@
 @use "sass:map";
 @use "../../../../../shared/assets/styles/mixins" as mixins;
 
-.message-list {
-  padding: 30px;
+.message-list-wrapper {
+  position: relative;
   flex: 1;
   width: 100%;
   min-height: 0;
-  overflow-y: auto;
 
-  .time-separator {
-    width: fit-content;
-    margin: 0 auto;
-
-    background-color: var(--color-raised-surface-background);
-    border-radius: 10px;
-    padding: 5px 10px;
-
-    i {
-      margin-right: 10px;
-    }
-  }
-
-  @mixin msg($color-bg, $color-text, $color-border) {
-    background-color: $color-bg;
-    color: $color-text;
-    margin-bottom: 10px;
-    padding: 10px;
-    border-radius: 10px;
-    width: fit-content;
-    max-width: 60%;
-    border: 1px solid $color-border;
-    overflow-wrap: anywhere;
-    word-break: break-word;
-  }
-
-  @mixin msg-time($color-text) {
-    color: $color-text;
-    font-size: var(--font-size-extra-small);
-  }
-
-  .receiver-msg__block {
-    @include mixins.flex-layout;
-    align-items: flex-start;
-    margin: 10px 0;
-
-    .receiver-msg__avatar {
-      margin-right: 10px;
-
-      img {
-        width: 40px;
-        height: 40px;
-        border-radius: 50%;
-      }
-    }
-
-    .receiver-msg__list-content {
-      flex: 1;
-      min-width: 0;
-
-      li:not(.receiver-msg__name) {
-        @include msg(
-          $color-bg: var(--color-incoming-message-background),
-          $color-text: var(--color-incoming-message-text),
-          $color-border: var(--color-overlay-border)
-        );
-      }
-
-      .msg-time {
-        @include msg-time($color-text: var(--color-muted-text));
-      }
-    }
-  }
-
-  .sender-msg__block {
+  .message-list {
+    height: 100%;
     width: 100%;
-    @include mixins.flex-layout($justify: flex-end);
+    padding: 0 30px;
+    overflow-y: auto;
+    min-height: 0;
 
-    .sender-msg__list-content {
+    // thanh phân tách thời gian
+    .time-separator {
+      @include mixins.flex-layout($align: center, $justify: center);
+      width: 80%;
+      margin: 30px auto;
+
+      &::before,
+      &::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        width: 20%;
+        background-color: var(--color-chat-placeholder);
+      }
+
+      .time-badge {
+        background-color: var(--color-raised-surface-background);
+        border-radius: 10px;
+        padding: 5px 10px;
+        margin: 0 20px;
+
+        i {
+          margin-right: 10px;
+        }
+      }
+    }
+
+    // ---------- các thiết lập chung cho đoạn msg
+    @mixin msg($color-bg, $color-text, $color-border) {
+      background-color: $color-bg;
+      color: $color-text;
+      margin-bottom: 10px;
+      padding: 10px;
+      border-radius: 10px;
+      width: fit-content;
+      max-width: 60%;
+      border: 1px solid $color-border;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    @mixin msg-time($color-text) {
+      color: $color-text;
+      font-size: var(--font-size-extra-small);
+    }
+
+    //------- block bên người nhận
+    .receiver-msg__block {
+      @include mixins.flex-layout;
+      align-items: flex-start;
+      margin: 10px 0;
+
+      .receiver-msg__avatar {
+        margin-right: 10px;
+
+        img {
+          width: 40px;
+          height: 40px;
+          border-radius: 50%;
+        }
+      }
+
+      .receiver-msg__list-content {
+        flex: 1;
+        min-width: 0;
+
+        li:not(.receiver-msg__name) {
+          @include msg(
+                  $color-bg: var(--color-incoming-message-background),
+                  $color-text: var(--color-incoming-message-text),
+                  $color-border: var(--color-overlay-border)
+          );
+        }
+
+        .msg-time {
+          @include msg-time($color-text: var(--color-muted-text));
+        }
+      }
+    }
+
+    // ------ block bên người gửi
+    .sender-msg__block {
       width: 100%;
-      min-width: 0;
-      @include mixins.flex-layout(
-        $justify: flex-end,
-        $direction: column,
-        $align: flex-end
-      );
+      @include mixins.flex-layout($justify: flex-end);
 
-      li {
-        @include msg(
-          $color-bg: var(--color-outgoing-message-background),
-          $color-text: var(--color-outgoing-message-text),
-          $color-border: var(--color-outgoing-message-background)
+      .sender-msg__list-content {
+        width: 100%;
+        min-width: 0;
+        @include mixins.flex-layout(
+                $justify: flex-end,
+                $direction: column,
+                $align: flex-end
         );
-      }
 
-      .msg-time {
-        @include msg-time($color-text: var(--color-outgoing-message-text));
+        li {
+          @include msg(
+                  $color-bg: var(--color-outgoing-message-background),
+                  $color-text: var(--color-outgoing-message-text),
+                  $color-border: var(--color-outgoing-message-background)
+          );
+        }
+
+        .msg-time {
+          @include msg-time($color-text: var(--color-outgoing-message-text));
+        }
       }
+    }
+
+    //-------- BÊN MEDIA (FILE, ẢNH, VIDEO, . . .)
+    .receiver-msg__block .receiver-msg__list-content li.message-media-message,
+    .sender-msg__block .sender-msg__list-content li.message-media-message {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      width: min(420px, 60%);
+      max-width: 60%;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background-color: transparent;
+      box-shadow: none;
+    }
+
+    .message-media-message .msg-time {
+      display: inline-flex;
+      align-items: center;
+      width: fit-content;
+      margin-top: 8px;
+      padding: 3px 8px;
+      // border: 1px solid var(--color-primary);
+      border-radius: 999px;
+      // background-color: var(--color-selection-background);
+      color: var(--color-primary-text);
+      font-size: var(--font-size-extra-small);
+      line-height: 1.3;
+    }
+
+    .receiver-msg__block .message-media-message .msg-time--media {
+      align-self: flex-start;
+      color: var(--color-primary-text);
+    }
+
+    .sender-msg__block .message-media-message .msg-time--media {
+      align-self: flex-end;
+      color: var(--color-primary-text);
     }
   }
 
-  .receiver-msg__block .receiver-msg__list-content li.message-media-message,
-  .sender-msg__block .sender-msg__list-content li.message-media-message {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    width: min(420px, 60%);
-    max-width: 60%;
-    padding: 0;
-    border: 0;
-    border-radius: 0;
-    background-color: transparent;
-    box-shadow: none;
-  }
+  // ---- NÚT cuộn xuống
+  .scroll-bottom-btn {
+    @include mixins.flex-layout($align: center, $justify: center);
+    position: absolute;
+    bottom: 15px;
+    left: 50%;
+    transform: translateX(-50%);
 
-  .message-media-message .msg-time {
-    display: inline-flex;
-    align-items: center;
-    width: fit-content;
-    margin-top: 8px;
-    padding: 3px 8px;
-    // border: 1px solid var(--color-primary);
-    border-radius: 999px;
-    // background-color: var(--color-selection-background);
-    color: var(--color-primary-text);
-    font-size: var(--font-size-extra-small);
-    line-height: 1.3;
-  }
+    width: 42px;
+    height: 42px;
 
-  .receiver-msg__block .message-media-message .msg-time--media {
-    align-self: flex-start;
-    color: var(--color-primary-text);
-  }
+    border: 1px solid #ddd;
+    border-radius: 50%;
 
-  .sender-msg__block .message-media-message .msg-time--media {
-    align-self: flex-end;
-    color: var(--color-primary-text);
+    background-color: var(--color-incoming-message-background);
+    color: var(--color-incoming-message-text);
+
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+
+    z-index: 20;
+    cursor: pointer;
   }
 }
 

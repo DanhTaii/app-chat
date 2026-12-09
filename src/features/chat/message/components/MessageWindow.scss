@@ -16,3 +16,22 @@ ul {
   margin: 0;
   padding: 0;
 }
+
+.empty-chat {
+  @include mixins.flex-layout(
+          $align: center, $justify: center
+  );
+  flex: 1;
+
+  &__content {
+    @include mixins.flex-layout(
+            $align: center, $justify: center, $direction: column
+    );
+
+    i {
+      font-size: 100px;
+      margin-bottom: 20px;
+      color: var(--color-primary);
+    }
+  }
+}

@@ -4,7 +4,9 @@
       "conversation-info": "Conversation Info",
       "image-video": "Image / Video",
       "all-media": "Images, videos and files",
-      "file": "File"
+      "file": "File",
+      "members": "Members",
+      "storage": "Storage"
     },
     "button": {
       "watch-all": "Watch all",
@@ -25,6 +27,10 @@
     "error": {
       "leave-owner": "Group owner cannot leave the group.",
       "leave-default": "Could not leave group, please try again."
+    },
+    "role": {
+      "leader": "Leader",
+      "member": "Member"
     }
   }
 }

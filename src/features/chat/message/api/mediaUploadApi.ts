@@ -5,7 +5,7 @@ const VIDEO_MAX_SIZE = 50 * 1024 * 1024; // 50MB
 const FILE_MAX_SIZE = 20 * 1024 * 1024; // 20MB
 
 
-// tạo đg dẫn folder trên cloudinary 
+// tạo đg dẫn folder trên cloudinary
 // type = 0 thì cá nhân
 // type=khác(1) thì group
 function getAssetFolder({senderName, receiverName, conversationType}: MediaUploadContext): string {

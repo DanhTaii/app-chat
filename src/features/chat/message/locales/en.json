@@ -14,6 +14,7 @@
     "status": {
       "active": "Active",
       "offline": "Offline"
-    }
+    },
+    "empty-page": "No chats selected"
   }
 }
