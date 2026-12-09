@@ -42,3 +42,27 @@ export type OutRoomRequest = CreateRoomRequest;
 export interface OutRoomResponse {
     mes?: string;
 }
+
+export type ConversationFilter = "all" | "direct" | "groups";
+export const CONVERSATION_FILTERS: readonly ConversationFilter[] = ["all", "direct", "groups"];
+export type SearchCheckStatus = "idle" | "checking" | "user_found" | "room_found" | "not_found";
+export type QuickRoomActionMode = "join" | "create";
+
+export interface ConversationTypeLabels {
+    direct: string;
+    group: string;
+}
+
+export interface ConversationItem {
+    id: string;
+    initials?: string;
+    name: string;
+    type: 0 | 1;
+    senderPrefix?: string;
+    lastMessage: string;
+    time: string;
+    unreadCount?: number;
+    online?: boolean;
+    isGroup?: boolean;
+    variant?: "primary" | "default" | "pink";
+}
