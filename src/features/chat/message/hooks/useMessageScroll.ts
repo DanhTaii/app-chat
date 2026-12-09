@@ -1,4 +1,4 @@
-import {useEffect, useLayoutEffect, useRef} from "react";
+import {useEffect, useLayoutEffect, useRef, useState} from "react";
 
 type MessageScrollProps = {
     receiverName: string;
@@ -24,6 +24,8 @@ export function useMessageScroll({receiverName, conversationType, page, setPage,
 
     // Tránh gửi nhiều request liên tục
     const isRequestingRef = useRef(false);
+    // lưu trạng thái xem có cuojn xống k
+    const [showScrollBottom, setShowScrollBottom] = useState(false);
 
     // ---------------------- XỬ LÝ TỰ ĐỘNG CUỘN XUỐNG DƯỚI
     useEffect(() => {
@@ -59,13 +61,20 @@ export function useMessageScroll({receiverName, conversationType, page, setPage,
         // trả về false sau khi đã khôi phục vị trí cuộn và cập nhật danh sách tin nhắn
         isLoadingOldMessages.current = false;
 
-    }, [receiverName, conversationType,listMsg]);
+    }, [receiverName, conversationType, listMsg]);
 
     // Xử lý khi người dùng cuộn thì
     const handleScroll = () => {
         const list = messageListContainerRef.current;
         if (!list) return;
 
+        // kiểm tra xem có nhỏ hơn 100px k
+        // tổng chiều cao - đã cuộn (tính trên đỉnh của vùng hienr thhij - clientHeight) - vùng đang hiển thị (1 khung bự)
+        const isNearBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 100;
+        // chỉ cập nhật khi trạng thía thật sự thayd dổi
+        setShowScrollBottom(prev =>
+            prev !== !isNearBottom ? !prev : prev
+        );
         // Kiểm tra người dùng đã cuộn gần đầu danh sách chưa
         if (list.scrollTop <= 100 && !isLoading && hasMore && !isRequestingRef.current) {
 
@@ -82,8 +91,22 @@ export function useMessageScroll({receiverName, conversationType, page, setPage,
         }
     };
 
+    // ------- xử lý cuộn xuống cuối
+    const handleScrollToBottom = () => {
+        const list = messageListContainerRef.current;
+
+        if (!list) return;
+
+        list.scrollTo({
+            top: list.scrollHeight,
+            behavior: "smooth"
+        });
+    };
+
     return {
         messageListContainerRef,
-        handleScroll
+        handleScroll,
+        showScrollBottom,
+        handleScrollToBottom
     };
 }
