@@ -5,10 +5,15 @@ import { router } from "./router/router";
 import chatSocket from "../shared/services/socket/socketService";
 import { reLogin } from "../features/auth/session/api/sessionApi";
 import {checkAndGetSession,clearSession,saveSession} from "../features/auth/session/services/authSession";
-import { loginSuccess } from "../features/auth/store/authSlice";
+import { loginSuccess, logout as logoutSuccess } from "../features/auth/store/authSlice";
 import type { User } from "../features/auth/types";
 
 let restoreSessionRequest: Promise<User | null> | null = null;
+
+function isRejectedReLoginCode(error: unknown) {
+  return error instanceof Error &&
+    error.message === "Re-Login error, Code error or you are overtime to relogin!"; // log tra ve giong vay khi relogin lai error
+}
 
 // ham nay de khoi phuc session khi relogin
 function restoreSession() {
@@ -71,11 +76,14 @@ function restoreSession() {
             } catch (error) {
 
                 console.error("Restore session error:", error);
-                clearSession();
-
                 chatSocket.disconnect();
+                if (isRejectedReLoginCode(error)) {
+                    clearSession();
+                    return null;
+                }
 
-                return null;
+                window.setTimeout(() => window.dispatchEvent(new Event("chat-socket-disconnected")), 0);
+                return { username: session.username, reLoginCode: session.reLoginCode };
             }
 
         })();
@@ -112,6 +120,84 @@ function App() {
             active = false;
         };
 
+    }, [dispatch]);
+
+
+    useEffect(() => {
+        let disposed = false;
+        let reconnecting = false;
+        let retryTimer: number | undefined;
+        let retryDelay = 1000;
+
+        const reconnectProcess = () => {
+            if (disposed || reconnecting || retryTimer !== undefined) return;
+
+            retryTimer = window.setTimeout(async () => {
+                retryTimer = undefined;
+                reconnecting = true;
+                let restored = false;
+                let rejectedCode = false;
+
+                // doc phien da luu va kt con expired ko
+                const session = checkAndGetSession();
+
+                // ko co phien thi dong socket va return /login
+                if (!session) {
+                    chatSocket.disconnect();
+                    dispatch(logoutSuccess());
+                    window.location.replace("/login");
+                    reconnecting = false;
+                    return;
+                }
+
+                try {
+                    await chatSocket.connect();
+
+                    // gui username va relogin dang luu len server
+                    const result = await reLogin({ user: session.username, code: session.reLoginCode });
+
+                    // fail thi nem loi
+                    if (result.status !== "success") throw new Error(result.mes || "RE_LOGIN failed");
+
+                    // dung code relogin moi ma server tra ve
+                    const nextCode = result.data?.RE_LOGIN_CODE || session.reLoginCode;
+
+                    // luu ma nay lai cho lan relogin tiep theo
+                    saveSession(session.username, nextCode);
+
+                    // luuw vao redux
+                    dispatch(loginSuccess({ username: session.username, reLoginCode: nextCode }));
+                    retryDelay = 1000;
+                    restored = true;
+                } catch (error) {
+                    console.error("Loi reconnect o day:", error);
+                    chatSocket.disconnect();
+                    // neu day la loi do ben server thi thoi chiu
+                    if (isRejectedReLoginCode(error)) {
+                        rejectedCode = true;
+                        clearSession();
+                        dispatch(logoutSuccess());
+                        window.location.replace("/login");
+                    } 
+                    // neu day la do mang
+                    else {
+                        // loi mang thi wait lau hon
+                        retryDelay = Math.min(retryDelay * 2, 10000);
+                    }
+                } finally {
+                    reconnecting = false;
+                    if (!restored && !rejectedCode) reconnectProcess();
+                }
+            }, retryDelay);
+        };
+
+        const handleDisconnect = () => reconnectProcess();
+        window.addEventListener("chat-socket-disconnected", handleDisconnect);
+        return () => {
+            disposed = true;
+            window.removeEventListener("chat-socket-disconnected", handleDisconnect);
+            if (retryTimer !== undefined) window.clearTimeout(retryTimer);
+        };
     }, [dispatch]);
 
     if (!ready) {

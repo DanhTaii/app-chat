@@ -11,6 +11,7 @@ type SocketResponseHandler = (response: SocketResponse) => void;
 
 class SocketService {
     private socket: WebSocket | null;
+    private disconnected = false;
     private readonly SOCKET_URL = import.meta.env.VITE_SOCKET_SERVICE_URL;
     // nơi lưu hàm callback đang chờ nhận response.
     // Tức là với mỗi EVENT sẽ có 1 danh sách các hàm callback xử lý riêng biệt
@@ -38,39 +39,38 @@ class SocketService {
         }
 
         return new Promise((resolve, reject) => {
+            this.disconnected = false;
             // @ts-ignore
             this.socket = new WebSocket(this.SOCKET_URL);
+            const socket = this.socket;
 
             // @ts-ignore
-            this.socket.onopen = () => {
+            socket.onopen = () => {
                 console.log("WebSocket Connected !");
                 resolve();
             }
 
             // @ts-ignore
-            this.socket.onclose = () => {
+            socket.onclose = () => {
                 console.log("WebSocket Disconnected !")
-                this.socket = null;
-
-                // khi socket đóng mà session còn lưu
-                // xóa session r về trang login
-                const sessionKey = "session_key";
-                if (window.localStorage.getItem(sessionKey)) {
-                    window.localStorage.removeItem(sessionKey);
-                    window.location.replace("/login");
+                if (this.socket === socket) {
+                    this.socket = null;
                 }
-
+                // neu disconnect thi kich hoat event xu ly relogin
+                if (!this.disconnected) {
+                    window.dispatchEvent(new Event("chat-socket-disconnected"));
+                }
             }
 
             // @ts-ignore
-            this.socket.onerror = (error) => {
+            socket.onerror = (error) => {
                 console.error('WebSocket error: ', error);
                 reject(error);
             }
 
             // @ts-ignore
             // ------ CHỖ XỬ LÝ NHẬN RESPONSE TỪ SERVER BACKEND
-            this.socket.onmessage = (event) => {
+            socket.onmessage = (event) => {
                 const response = JSON.parse(event.data);
                 // console.log("CONNECTE SOCKET ONMSG - raw: ", event);
                 // console.log("CONNECTE SOCKET ONMSG - none raw: ", response);
@@ -222,6 +222,7 @@ class SocketService {
 
     disconnect() {
         if (this.socket) {
+            this.disconnected = true;
             this.socket.close();
             this.socket = null;
         }
