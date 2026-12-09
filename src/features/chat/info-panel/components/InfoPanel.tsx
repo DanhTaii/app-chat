@@ -91,6 +91,13 @@ export default function InfoPanel({mediaMessages}: { mediaMessages: UploadedMedi
         setCurrentView("members");
     };
 
+    useEffect(() => {
+        if (selectedConversation.type !== 1) {
+            setCurrentView("main");
+        }
+    }, [selectedConversation.type]);
+
+
     return (
         <aside className={`info-panel${currentView !== "main" ? " info-panel--media" : ""}`}>
             <div className={"info-panel__content"}>

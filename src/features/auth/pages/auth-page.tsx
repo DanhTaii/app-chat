@@ -9,6 +9,8 @@ import Register from "../register/components/Register";
 import Button from "../../../shared/components/Button";
 import appIcon from "../../../shared/assets/logo-light.svg";
 // import darkAppIcon from "../../../shared/assets/logo-dark.svg";
+import themeLightBlack from "@/shared/assets/theme-light-black.svg";
+import themeDarkBlack from "@/shared/assets/theme-dark-white.svg";
 
 function AuthPage() {
   const location = useLocation();
@@ -39,7 +41,12 @@ function AuthPage() {
           aria-label={theme === "dark" ? t("sidebar.lightMode") : t("sidebar.darkMode")}
           title={theme === "dark" ? t("sidebar.lightMode") : t("sidebar.darkMode")}
         >
-          <i className={`fa-solid ${theme === "dark" ? "fa-sun" : "fa-moon"}`} aria-hidden="true" />
+          <img
+              className="sidebar__icon"
+              src={theme === "dark" ? themeDarkBlack : themeLightBlack}
+              alt=""
+              aria-hidden="true"
+          />
         </Button>
         <Button
           variant="outline"
