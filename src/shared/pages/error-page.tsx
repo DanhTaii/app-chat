@@ -1,5 +1,5 @@
 import {useRouteError, isRouteErrorResponse, Link} from "react-router-dom";
-import {ROUTES} from "../../app/router/routes.ts";
+import {ROUTES} from "@/app/router/routes.ts";
 
 function ErrorPage(){
     const error = useRouteError();

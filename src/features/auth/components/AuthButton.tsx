@@ -1,5 +1,5 @@
 ﻿import type { ReactNode } from "react";
-import Button from "../../../shared/components/Button.tsx";
+import Button from "@/shared/components/Button.tsx";
 
 interface AuthButtonProps {
   children: ReactNode;

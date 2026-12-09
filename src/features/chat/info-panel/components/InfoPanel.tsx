@@ -1,5 +1,5 @@
 import './InfoPanel.scss'
-import Button from "@/shared/components/button.tsx";
+import Button from "@/shared/components/Button.tsx";
 import {useTranslation} from "react-i18next";
 import {useState, useEffect, Fragment} from "react";
 import {useAppDispatch, useAppSelector} from "@/app/store/hooks.ts";

@@ -1,16 +1,16 @@
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import { ROUTES } from "../../../../app/router/routes";
-import { useAppDispatch } from "../../../../app/store/hooks";
-import chatSocket, { type SocketResponse } from "../../../../shared/services/socket/socketService";
+import { ROUTES } from "@/app/router/routes";
+import { useAppDispatch } from "@/app/store/hooks";
+import chatSocket, { type SocketResponse } from "@/shared/services/socket/socketService";
 import {
   isValidPassword,
   isValidUsername,
   validateAuth,
-} from "../../../../shared/utils/validators";
-import { loginSuccess } from "../../store/authSlice";
+} from "@/shared/utils/validators";
+import { loginSuccess } from "@/features/auth/store/authSlice";
 import { login } from "../api/loginApi";
-import { saveSession } from "../../session/services/authSession";
+import { saveSession } from "@/features/auth/session/services/authSession";
 
 export function useAuth() {
   const [username, setUsername] = useState("");

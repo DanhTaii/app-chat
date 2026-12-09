@@ -1,10 +1,10 @@
 ﻿import { useTranslation } from "react-i18next";
-import AuthButton from "../../../components/AuthButton";
-import AuthInput from "../../../components/AuthInput";
-import { ROUTES } from "../../../../../app/router/routes";
-import PasswordInput from "../../../components/PasswordInput";
-import AuthFooter from "../../../components/AuthFooter";
-import { useAuth } from "../../hooks/useAuth";
+import AuthButton from "@/features/auth/components/AuthButton";
+import AuthInput from "@/features/auth/components/AuthInput";
+// import { ROUTES } from "@/app/router/routes";
+import PasswordInput from "@/features/auth/components/PasswordInput";
+// import AuthFooter from "@/features/auth/components/AuthFooter";
+import { useAuth } from "@/features/auth/login/hooks/useAuth";
 
 function LoginForm() {
   const { t } = useTranslation("auth");

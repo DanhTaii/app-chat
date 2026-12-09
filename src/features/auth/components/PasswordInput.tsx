@@ -1,6 +1,6 @@
 ﻿import { useState, type ChangeEvent } from "react";
 import { useTranslation } from "react-i18next";
-import Input from "../../../shared/components/Input";
+import Input from "@/shared/components/Input";
 
 interface PasswordInputProps {
   id?: string;

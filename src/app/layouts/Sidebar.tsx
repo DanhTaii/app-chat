@@ -1,10 +1,10 @@
 import { useTranslation } from "react-i18next";
 import "./Sidebar.scss";
 import { useUserSettings } from "./hooks/useUserSettings";
-import logoLight from "../../shared/assets/logo-light.svg";
-import logoDark from "../../shared/assets/logo-dark.svg";
-import themeLight from "../../shared/assets/theme-light.svg";
-import themeDark from "../../shared/assets/theme-dark.svg";
+import logoLight from "@/shared/assets/logo-light.svg";
+import logoDark from "@/shared/assets/logo-dark.svg";
+import themeLight from "@/shared/assets/theme-light.svg";
+import themeDark from "@/shared/assets/theme-dark.svg";
 
 function Sidebar() {
     const { t } = useTranslation("layout");
