@@ -11,7 +11,11 @@ import MediaTile from "./MediaTile.tsx";
 import {getStringInitials} from "@/shared/utils/format-string.ts";
 import groupIcon from "@/shared/assets/group.svg";
 
-export default function InfoPanel({mediaMessages}: { mediaMessages: UploadedMedia[] }) {
+interface InfoPanelProps {
+    mediaMessages: UploadedMedia[];
+    onClose?: () => void;
+}
+export default function InfoPanel({ mediaMessages, onClose }: InfoPanelProps) {
     const {t} = useTranslation("infoPanel");
     const imageVideoMessages = mediaMessages.filter(media => media.kind === "image" || media.kind === "video");
     const fileMessages = mediaMessages.filter(media => media.kind === "file");
@@ -46,6 +50,7 @@ export default function InfoPanel({mediaMessages}: { mediaMessages: UploadedMedi
             setLeaveError(null);
             await outRoom(selectedConversation.name);
             dispatch(removeConversation({name: selectedConversation.name, type: 1}));
+            onClose?.();
         } catch (err) {
             const rawMessage = err instanceof Error ? err.message.toLowerCase() : "";
             if (rawMessage.includes("owner")) {
@@ -92,10 +97,10 @@ export default function InfoPanel({mediaMessages}: { mediaMessages: UploadedMedi
     };
 
     useEffect(() => {
-        if (selectedConversation.type !== 1) {
+        if (selectedConversation?.type !== 1) {
             setCurrentView("main");
         }
-    }, [selectedConversation.type]);
+    }, [selectedConversation?.type]);
 
 
     return (
@@ -162,6 +167,11 @@ export default function InfoPanel({mediaMessages}: { mediaMessages: UploadedMedi
                 ) : currentView === "main" ? (
                     <>
                         <div className="title-container">
+                            {onClose && (
+                                <button type="button" className="info-panel__back info-panel__close-btn" onClick={onClose} aria-label={t("info-panel.button.back")}>
+                                    <i className="fa-solid fa-arrow-left" aria-hidden="true" />
+                                </button>
+                            )}
                             <h3>{t("info-panel.title.conversation-info")}</h3>
                         </div>
 
@@ -191,7 +201,7 @@ export default function InfoPanel({mediaMessages}: { mediaMessages: UploadedMedi
                         <hr/>
 
                         {
-                            selectedConversation.type === 1 && (
+                            selectedConversation?.type === 1 && (
                                 <Fragment>
                                     <div className="resource__image">
                                         <div className="title">{t("info-panel.title.members")}</div>

@@ -1,0 +1,101 @@
+@use "../../../../../shared/assets/styles/mixins" as mixins;
+
+.conversation-list {
+  &__items {
+    @include mixins.flex-layout($align: stretch, $direction: column, $gap: 4px);
+    flex: 1;
+    min-height: 0;
+    margin: 0;
+    padding: 8px 10px;
+    list-style: none;
+    overflow-y: auto;
+  }
+
+  &__item {
+    @include mixins.flex-layout($align: center, $gap: 12px);
+    width: 100%;
+    padding: 10px 12px;
+    border: none;
+    border-radius: var(--border-radius-large);
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--color-hover);
+    }
+
+    &--active {
+      background: var(--color-selection-background);
+    }
+
+    &--quick-room {
+      cursor: default;
+    }
+  }
+
+  &__text {
+    @include mixins.flex-layout($align: stretch, $direction: column, $gap: 4px);
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__name {
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-primary-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+
+    &--bold {
+      font-weight: var(--font-weight-bold);
+    }
+  }
+
+  &__last {
+    font-size: var(--font-size-extra-small);
+    color: var(--color-muted-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+
+    &--error {
+      color: var(--color-danger);
+      white-space: normal;
+    }
+  }
+
+  &__sender {
+    color: var(--color-secondary-text);
+    font-weight: var(--font-weight-semi-bold);
+  }
+
+  &__meta {
+    @include mixins.flex-layout($align: flex-end, $direction: column, $gap: 6px);
+    flex-shrink: 0;
+  }
+
+  &__time {
+    font-size: 11px;
+    color: var(--color-muted-text);
+
+    &--active {
+      color: var(--color-primary);
+      font-weight: var(--font-weight-bold);
+    }
+  }
+
+  &__unread-badge {
+    @include mixins.flex-layout($justify: center, $align: center);
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: var(--border-radius-pill);
+    background: var(--color-danger);
+    color: var(--color-on-primary);
+    font-size: 11px;
+    font-weight: var(--font-weight-bold);
+  }
+}

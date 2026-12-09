@@ -8,12 +8,9 @@
     inset: 0;
     z-index: 1000;
     padding: 16px;
-    background: var(--color-overlay-border);
-
-    @include breakpoints.down(mobile) {
-      align-items: flex-end;
-      padding: 0;
-    }
+    background: rgba(8, 16, 20, 0.52);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
   }
 
   &__dialog {
@@ -24,11 +21,9 @@
     border-radius: var(--border-radius-large);
     background: var(--color-surface-background);
     color: var(--color-primary-text);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
 
     @include breakpoints.down(mobile) {
-      max-width: 100%;
-      border-bottom-left-radius: 0;
-      border-bottom-right-radius: 0;
       padding: 16px;
     }
   }

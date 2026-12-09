@@ -8,6 +8,7 @@ interface MessageHeaderProps {
     receiverName: string;
     conversationType: number | null;
     onToggleInfo: () => void;
+    onBack?: () => void;
     onCall: () => void;
     isCallDisabled: boolean;
 }
@@ -16,6 +17,7 @@ export default function MessageHeader({
     receiverName,
     conversationType,
     onToggleInfo,
+    onBack,
     onCall,
     isCallDisabled,
 }: MessageHeaderProps) {
@@ -28,6 +30,11 @@ export default function MessageHeader({
     return (
         <div className={"message-header"}>
             <div className={"avatar-section"}>
+                {onBack && (
+                    <button type="button" className="message-header__back-btn" onClick={onBack} aria-label="Quay lại">
+                        <i className="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                    </button>
+                )}
                 {
                     conversationType === 0 && (
                         <div className="conversation-list__avatar conversation-list__avatar--primary img-avatar">

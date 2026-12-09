@@ -8,9 +8,9 @@ import {getCloudinaryMedia} from "@/features/chat/message/utils/getCloudinaryMed
 import type {UploadedMedia} from "@/features/chat/message/types.ts";
 import IncomingCall from "@/features/chat/video-call/components/incoming-call/IncomingCall.tsx";
 import WaitingCall from "@/features/chat/video-call/components/waiting-call/WaitingCall.tsx";
-import {cancelCall, createCall, listenCallStatus} from "@/features/chat/video-call/api/callService.ts";
+import { cancelCall, createCall, listenCallStatus } from "@/features/chat/video-call/api/callService.ts";
+import { useBreakpointDown } from "@/shared/hooks/useMediaQuery";
 
-// chỉ ghép Conversation và Message
 function ChatPage() {
     const [isInfoOpen, setIsInfoOpen] = useState(false);
 
@@ -22,6 +22,8 @@ function ChatPage() {
 
     // const receiverName = "Lớp Karate thầy Quang"
     // const typeConversation = 1;
+    const [isMobileChatOpen, setIsMobileChatOpen] = useState(false);
+    const isTabletDown = useBreakpointDown("tablet");
     const selectedConversation = useAppSelector((state) => state.conversation.selectedConversation);
     const receiverName = selectedConversation?.name ?? "";
     const typeConversation = selectedConversation?.type ?? null;
@@ -42,8 +44,22 @@ function ChatPage() {
 
     const handleToggleInfo = () => {
         // prev là giá trị state trước khi cập nhật.
-        setIsInfoOpen(prev => !prev)
-    }
+        setIsInfoOpen((prev) => !prev);
+    };
+
+    const handleCloseInfo = () => {
+        setIsInfoOpen(false);
+    };
+
+    const handleConversationActivated = () => {
+        setIsMobileChatOpen(true);
+        if (isTabletDown) setIsInfoOpen(false);
+    };
+
+    const handleBackToConversationList = () => {
+        setIsMobileChatOpen(false);
+        setIsInfoOpen(false);
+    };
 
     useEffect(() => {
         return () => {
@@ -119,9 +135,15 @@ function ChatPage() {
     const canCall = Boolean(
         currentUserName && selectedConversation?.type === 0 && receiverName
     );
+    const showInfoPanel = Boolean(isInfoOpen && selectedConversation);
+    const mobileActivePanel = !selectedConversation || !isMobileChatOpen
+        ? "list"
+        : showInfoPanel
+          ? "info"
+          : "chat";
 
     return (
-        <div className={`chat-page ${isInfoOpen ? 'info-open' : ''}`}>
+        <div className={`chat-page ${showInfoPanel ? "info-open" : ""} chat-page--mobile-${mobileActivePanel}`}>
             {currentUserName && (
                 <IncomingCall
                     currentUserName={currentUserName}
@@ -137,14 +159,17 @@ function ChatPage() {
                 />
             )}
 
-            <ConversationList/>
-            <MessageWindow onToggleInfo={handleToggleInfo} receiverName={receiverName}
-                           conversationType={typeConversation} onCall={handleCall}
-                           isCallDisabled={!canCall || callStatus === "starting" || callStatus === "ringing"}
+            <ConversationList onConversationActivated={handleConversationActivated} />
+            <MessageWindow
+                onToggleInfo={handleToggleInfo}
+                onBack={handleBackToConversationList}
+                receiverName={receiverName}
+                conversationType={typeConversation}
+                onCall={handleCall}
+                isCallDisabled={!canCall || callStatus === "starting" || callStatus === "ringing"}
             />
 
-            {/* Cú pháp Conditional Rendering nếu isInforOpen là true thì sẽ render InfoPanel*/}
-            {isInfoOpen && <InfoPanel mediaMessages={mediaMessages}/>}
+            {showInfoPanel && <InfoPanel mediaMessages={mediaMessages} onClose={handleCloseInfo} />}
         </div>
     )
 }

@@ -1,5 +1,6 @@
 ﻿@use "sass:map";
 @use "../../../../shared/assets/styles/mixins" as mixins;
+@use "../../../../shared/assets/styles/breakpoints" as breakpoints;
 
 .info-panel {
   @include mixins.flex-layout($align: stretch, $direction: column);
@@ -35,6 +36,27 @@
     h3 {
       font-weight: var(--font-weight-bold);
       font-size: var(--font-size-24px);
+    }
+
+    @include breakpoints.down(tablet) {
+      @include mixins.flex-layout($align: center, $justify: flex-start);
+      position: relative;
+      min-height: 36px;
+
+      h3 {
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        margin: 0;
+        font-size: var(--font-size-extra-large);
+        white-space: nowrap;
+      }
+    }
+
+    @include breakpoints.down(mobile) {
+      h3 {
+        font-size: var(--font-size-large);
+      }
     }
   }
 
@@ -254,6 +276,16 @@
 
   &:hover {
     background: var(--color-hover);
+  }
+}
+
+.info-panel__back.info-panel__close-btn {
+  display: none;
+
+  @include breakpoints.down(tablet) {
+    display: inline-flex;
+    position: relative;
+    z-index: 1;
   }
 }
 

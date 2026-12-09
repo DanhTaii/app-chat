@@ -1,5 +1,6 @@
 @use "sass:map";
 @use "../../../../../shared/assets/styles/mixins" as mixins;
+@use "../../../../../shared/assets/styles/breakpoints" as breakpoints;
 
 .message-header {
   @include mixins.flex-layout($justify: space-between, $align: center, $direction: row);
@@ -7,20 +8,60 @@
   width: 100%;
   background-color: var(--color-surface-background);
   padding: 10px 30px;
+  gap: 10px;
+  box-sizing: border-box;
+
+  @include breakpoints.down(tablet) {
+    padding: 10px 14px;
+  }
+
+  &__back-btn {
+    display: none;
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    margin-right: 4px;
+    border: none;
+    border-radius: var(--border-radius-standard);
+    background: transparent;
+    color: var(--color-primary);
+    font-size: var(--font-size-medium);
+    cursor: pointer;
+
+    &:hover {
+      background: var(--color-hover);
+    }
+
+    @include breakpoints.down(mobile) {
+      @include mixins.flex-layout($justify: center, $align: center);
+    }
+  }
 
   .avatar-section {
     @include mixins.flex-layout($justify: left, $align: center, $direction: row);
+    min-width: 0;
+    flex: 1;
 
     .img-avatar {
       width: 50px;
       height: 50px;
       border-radius: 50%;
       margin-right: 10px;
+
+      @include breakpoints.down(mobile) {
+        width: 40px;
+        height: 40px;
+      }
     }
 
     .username {
+      min-width: 0;
+
       h5 {
         margin: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
       }
 
       .state-activity {
@@ -51,6 +92,8 @@
   }
 
   .action-icon {
+    flex-shrink: 0;
+
     ul {
       @include mixins.flex-layout($gap: 10px);
     }

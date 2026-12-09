@@ -1,3 +1,5 @@
+@use "../../../shared/assets/styles/breakpoints" as breakpoints;
+
 .chat-page {
   display: grid;
   grid-template-columns: 320px minmax(0, 1fr);
@@ -9,5 +11,65 @@
 
   &.info-open {
     grid-template-columns: 320px minmax(0, 1fr) 380px;
+  }
+
+  @include breakpoints.down(tablet) {
+    grid-template-columns: clamp(220px, 38vw, 280px) minmax(0, 1fr);
+
+    &.info-open {
+      grid-template-columns: clamp(220px, 38vw, 280px) minmax(0, 1fr);
+
+      .message-window {
+        display: none;
+      }
+
+      .info-panel {
+        border-left: none;
+      }
+    }
+  }
+
+  @include breakpoints.down(mobile) {
+    border: none;
+    grid-template-columns: minmax(0, 1fr);
+
+    &.info-open {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    &.chat-page--mobile-list {
+      .conversation-list {
+        display: flex;
+        border-right: none;
+      }
+
+      .message-window,
+      .info-panel {
+        display: none;
+      }
+    }
+
+    &.chat-page--mobile-chat {
+      .message-window {
+        display: flex;
+      }
+
+      .conversation-list,
+      .info-panel {
+        display: none;
+      }
+    }
+
+    &.chat-page--mobile-info {
+      .info-panel {
+        display: flex;
+        border-left: none;
+      }
+
+      .conversation-list,
+      .message-window {
+        display: none;
+      }
+    }
   }
 }
