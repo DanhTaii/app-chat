@@ -6,7 +6,7 @@ import { ROUTES } from "@/app/router/routes";
 import { useUserSettings } from "@/app/layouts/hooks/useUserSettings";
 import Login from "../login/components/Login";
 import Register from "../register/components/Register";
-import Button from "@/shared/components/Button";
+import Button from "@/shared/components/Button.tsx";
 import appIcon from "@/shared/assets/logo-light.svg";
 // import darkAppIcon from "@/shared/assets/logo-dark.svg";
 import themeLightBlack from "@/shared/assets/theme-light-black.svg";
