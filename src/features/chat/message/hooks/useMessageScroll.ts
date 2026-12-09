@@ -1,0 +1,89 @@
+import {useEffect, useLayoutEffect, useRef} from "react";
+
+type MessageScrollProps = {
+    receiverName: string;
+    conversationType: number;
+    page: number;
+    setPage: React.Dispatch<React.SetStateAction<number>>;
+    isLoading: boolean;
+    hasMore: boolean;
+    listMsg: any[];
+};
+
+export function useMessageScroll({receiverName, conversationType, page, setPage, isLoading, hasMore, listMsg}: MessageScrollProps) {
+    // Ref của container chứa danh sách tin nhắn
+    const messageListContainerRef = useRef<HTMLDivElement>(null);
+
+    // chiều cao trước khi tải tin nhắn cũ
+    const previousScrollHeight = useRef(0);
+    // vị trí cuộn trước khi tải tin nhắn cũ
+    const previousScrollTop = useRef(0);
+
+    // để bt đang tải tin nhắn cũ do nếu tải mới nó sẽ tự động nhảy xuống cuối
+    const isLoadingOldMessages = useRef(false);
+
+    // Tránh gửi nhiều request liên tục
+    const isRequestingRef = useRef(false);
+
+    // ---------------------- XỬ LÝ TỰ ĐỘNG CUỘN XUỐNG DƯỚI
+    useEffect(() => {
+        const list = messageListContainerRef.current;
+
+        if (list && listMsg.length > 0 && page === 1) {
+            list.scrollTop = list.scrollHeight;
+        }
+    }, [receiverName, conversationType, listMsg, page]);
+
+
+    // Theo dõi trạng thái loading để chặn gửi nhiều request
+    useEffect(() => {
+        if (!isLoading) {
+            isRequestingRef.current = false;
+        }
+    }, [receiverName, conversationType, isLoading]);
+
+    // ------ Giữ vị trí cuộn sau khi tải thêm tin nhắn cũ và cập nhật Top và Height của div
+    useLayoutEffect(() => {
+        // kiểm tra tồn tại và có phải là load tin nhắn cũ không  ?
+        const list = messageListContainerRef.current;
+        // nếu như không có list hoặc không đang load tin nhắn cũ thì hủy
+        if (!list || !isLoadingOldMessages.current) return;
+
+        // để top ở vị trí hiejen tại
+        const newScrollHeight = list.scrollHeight;
+        // tính vị trij hiển thị tin nhắn với vị trí cũ
+        // lấy chiều cao mới - chiều cao cũ để ra chiều cao mới được tăng thêm
+        // xong lấy vị trí hiển thị đó + chiều cao được tăng thêm
+        list.scrollTop = previousScrollTop.current + (newScrollHeight - previousScrollHeight.current);
+
+        // trả về false sau khi đã khôi phục vị trí cuộn và cập nhật danh sách tin nhắn
+        isLoadingOldMessages.current = false;
+
+    }, [receiverName, conversationType,listMsg]);
+
+    // Xử lý khi người dùng cuộn thì
+    const handleScroll = () => {
+        const list = messageListContainerRef.current;
+        if (!list) return;
+
+        // Kiểm tra người dùng đã cuộn gần đầu danh sách chưa
+        if (list.scrollTop <= 100 && !isLoading && hasMore && !isRequestingRef.current) {
+
+            // cập nhật lại vị trí cuộn hiện tại
+            previousScrollHeight.current = list.scrollHeight;
+            previousScrollTop.current = list.scrollTop;
+
+            // nếu như lướt lên trên thì cập nhật 2 cái này về true để thực hiện
+            isLoadingOldMessages.current = true;
+            isRequestingRef.current = true;
+
+            // cập nhật trang
+            setPage(prev => prev + 1);
+        }
+    };
+
+    return {
+        messageListContainerRef,
+        handleScroll
+    };
+}

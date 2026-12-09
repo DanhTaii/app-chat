@@ -1,7 +1,7 @@
 import './MessageList.scss'
 import {useTranslation} from "react-i18next";
 import type {Message} from "@/features/chat/message/types.ts";
-import {Fragment, useEffect, useRef, useState} from "react";
+import {Fragment, useState} from "react";
 import {useMessage} from "@/features/chat/message/hooks/useMessage.ts";
 import MessageMedia from "@/features/chat/message/components/message-media/MessageMedia.tsx";
 import {getCloudinaryMedia} from "@/features/chat/message/utils/getCloudinaryMedia.ts";
@@ -13,6 +13,7 @@ import {
 } from "@/shared/utils/format-date.ts";
 import {useNow} from "@/shared/hooks/useNow.ts";
 import {getStringInitials} from "@/shared/utils/format-string.ts";
+import {useMessageScroll} from "@/features/chat/message/hooks/useMessageScroll.ts";
 
 const TIME_SEPARATOR_GAP_MS = 6 * 60 * 60 * 1000;
 
@@ -34,8 +35,18 @@ export default function MessageList({receiverName, user, conversationType}: Mess
     // 1 là room chat |
     // 0 là people chat
     const [page, setPage] = useState(1);
-    const {conversations} = useMessage(receiverName, page, conversationType);
-    const listMsg = conversations.messages ?? []
+    const {conversations, isLoading, hasMore} = useMessage(receiverName, page, conversationType);
+    const listMsg = conversations.messages ?? [];
+    // xử lý việc cuộn tin nhắn (cả vật thể chứa danh sách tin nahwns và scroll)
+    const {messageListContainerRef, handleScroll} = useMessageScroll({
+        receiverName,
+        conversationType,
+        page,
+        setPage,
+        isLoading,
+        hasMore,
+        listMsg
+    });
 
     // ============== XỬ LÝ DANH SÁCH TIN NHẮN NHẬN TỪ API ==============
     const groupedMessages: MessageGroup[] = [];
@@ -83,20 +94,13 @@ export default function MessageList({receiverName, user, conversationType}: Mess
     const {t: tCommon} = useTranslation("common");
     const nowMs = useNow(15000);
 
-    // ---------------------- XỬ LÝ TỰ ĐỘNG CUỘN XUỐNG DƯỚI
-    // Lưu ther div cha đang chưa toàn bộ message list
-    const messageListContainerRef = useRef<HTMLDivElement>(null);
-
-    useEffect(() => {
-        const list = messageListContainerRef.current;
-
-        if (list && listMsg.length > 0) {
-            list.scrollTop = list.scrollHeight;
-        }
-    }, [listMsg]);
-
     return (
-        <div ref={messageListContainerRef} className={"message-list"}>
+        <div ref={messageListContainerRef} className={"message-list"} onScroll={handleScroll}>
+            {page > 1 && isLoading && (
+                <div className="message-loading">
+                    Đang tải thêm tin nhắn cũ...
+                </div>
+            )}
             {
                 groupedMessages.map((group, index) => (
                         <Fragment key={index}>

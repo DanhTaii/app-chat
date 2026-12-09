@@ -51,7 +51,10 @@ function MessageWindow({
                         isCallDisabled={isCallDisabled}
                     />
 
+                    {/*có thêm key để khi thay đổi receiverName và type*/}
+                    {/*thì nó sẽ xóa đi instance của người trước đó đang ở*/}
                     <MessageList
+                        key={`${receiverName}-${conversationType}`}
                         receiverName={receiverName}
                         user={user}
                         conversationType={conversationType}
