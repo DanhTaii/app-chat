@@ -1,0 +1,130 @@
+@use "../../../../../shared/assets/styles/mixins" as mixins;
+@use "../../../../../shared/assets/styles/breakpoints" as breakpoints;
+
+.conversation-list {
+  &__top {
+    @include mixins.flex-layout($align: stretch, $direction: column, $gap: 12px);
+    padding: 16px 16px 8px;
+  }
+
+  &__header {
+    @include mixins.flex-layout($justify: space-between, $align: center, $gap: 8px);
+
+    h2 {
+      margin: 0;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: var(--font-size-extra-large);
+      font-weight: var(--font-weight-bold);
+      color: var(--color-primary-text);
+    }
+  }
+
+  &__header-actions {
+    @include mixins.flex-layout($align: center, $gap: 4px);
+    flex-shrink: 0;
+  }
+
+  &__compose-btn {
+    @include mixins.flex-layout($justify: center, $align: center);
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: var(--border-radius-standard);
+    background: transparent;
+    color: var(--color-secondary-text);
+    font-size: var(--font-size-medium);
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      background: var(--color-hover);
+      color: var(--color-primary);
+    }
+
+    &:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+  }
+
+  &__settings-btn {
+    display: none;
+
+    @include breakpoints.down(tablet) {
+      @include mixins.flex-layout($justify: center, $align: center);
+    }
+  }
+
+  &__search-box {
+    @include mixins.flex-layout($align: center, $gap: 10px);
+    height: 40px;
+    padding: 0 14px;
+    background: var(--color-subtle-surface-background);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-large);
+
+    &:focus-within {
+      border-color: var(--color-focus);
+      background: var(--color-surface-background);
+    }
+  }
+
+  &__search-icon {
+    font-size: var(--font-size-small);
+    color: var(--color-muted-text);
+    flex-shrink: 0;
+  }
+
+  &__search {
+    flex: 1;
+    width: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--color-primary-text);
+    font-size: var(--font-size-small);
+
+    &::placeholder {
+      color: var(--color-chat-placeholder);
+    }
+  }
+
+  &__filters {
+    @include mixins.flex-layout($align: center, $gap: 8px);
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  &__chip {
+    @include mixins.flex-layout($align: center, $gap: 6px);
+    height: 30px;
+    padding: 0 12px;
+    border: none;
+    border-radius: var(--border-radius-pill);
+    background: transparent;
+    color: var(--color-secondary-text);
+    font-size: var(--font-size-extra-small);
+    font-weight: var(--font-weight-semi-bold);
+    cursor: pointer;
+
+    &:hover {
+      background: var(--color-hover);
+    }
+
+    &--active {
+      background: var(--color-selection-background);
+      color: var(--color-primary);
+    }
+  }
+
+  &__filter-badge {
+    padding: 1px 6px;
+    border-radius: var(--border-radius-pill);
+    background: var(--color-disabled);
+    color: var(--color-secondary-text);
+    font-size: 11px;
+  }
+}
