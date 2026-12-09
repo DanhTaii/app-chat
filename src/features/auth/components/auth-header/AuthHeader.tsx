@@ -1,4 +1,4 @@
-// import brandIcon from "../../../../shared/assets/logo.png";
+// import brandIcon from "@/shared/assets/logo.png";
 
 type AuthHeaderProps = {
   title: string;

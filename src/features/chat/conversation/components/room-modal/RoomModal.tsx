@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import Input from "@/shared/components/Input";
 // @ts-ignore
-import Button from "@/shared/components/button.tsx";
+import Button from "@/shared/components/Button.tsx";
 import Modal from "@/shared/components/Modal";
 import type { RoomModalMode, RoomModalTab } from "@/features/chat/conversation/types/conversation";
 import "./RoomModal.scss";

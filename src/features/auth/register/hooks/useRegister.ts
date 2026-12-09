@@ -2,8 +2,8 @@
 import {
   isValidPassword,
   isValidUsername,
-} from "../../../../shared/utils/validators";
-import chatSocket from "../../../../shared/services/socket/socketService";
+} from "@/shared/utils/validators";
+import chatSocket from "@/shared/services/socket/socketService";
 import { register } from "../api/registerApi";
 
 export function useRegister() {

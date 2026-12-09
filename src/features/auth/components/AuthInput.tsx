@@ -1,5 +1,5 @@
 import type { ChangeEvent } from "react";
-import Input from "../../../shared/components/Input";
+import Input from "@/shared/components/Input";
 
 interface AuthInputProps {
   id: string;

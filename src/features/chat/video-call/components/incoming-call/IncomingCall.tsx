@@ -5,7 +5,7 @@ import {
     acceptCall,
     rejectCall, listenCallStatus
 } from "@/features/chat/video-call/api/callService";
-import Button from "@/shared/components/button.tsx";
+import Button from "@/shared/components/Button.tsx";
 
 interface IncomingCallProps {
     currentUserName: string;

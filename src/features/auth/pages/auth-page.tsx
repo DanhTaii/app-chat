@@ -2,13 +2,13 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import "./auth.scss";
-import { ROUTES } from "../../../app/router/routes";
-import { useUserSettings } from "../../../app/layouts/hooks/useUserSettings";
+import { ROUTES } from "@/app/router/routes";
+import { useUserSettings } from "@/app/layouts/hooks/useUserSettings";
 import Login from "../login/components/Login";
 import Register from "../register/components/Register";
-import Button from "../../../shared/components/Button";
-import appIcon from "../../../shared/assets/logo-light.svg";
-// import darkAppIcon from "../../../shared/assets/logo-dark.svg";
+import Button from "@/shared/components/Button";
+import appIcon from "@/shared/assets/logo-light.svg";
+// import darkAppIcon from "@/shared/assets/logo-dark.svg";
 import themeLightBlack from "@/shared/assets/theme-light-black.svg";
 import themeDarkBlack from "@/shared/assets/theme-dark-white.svg";
 

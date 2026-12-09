@@ -1,5 +1,5 @@
 ﻿import { useTranslation } from "react-i18next";
-import AuthLayout from "../../components/AuthLayout";
+import AuthLayout from "@/features/auth/components/AuthLayout";
 import LoginForm from "./login-form/LoginForm";
 
 function Login() {

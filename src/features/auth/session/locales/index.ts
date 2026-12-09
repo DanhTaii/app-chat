@@ -1,1 +1,1 @@
-export { authLocales } from '../../locales';
+export { authLocales } from '@/features/auth/locales';
