@@ -1,1 +1,1 @@
-{"version":3,"sourceRoot":"","sources":["chat-page.scss"],"names":[],"mappings":"AAAA;EACE;EACA;EACA;EACA;EACA;EACA;EACA;;AAEA;EACE","file":"chat-page.css"}
+{"version":3,"sourceRoot":"","sources":["chat-page.scss","../../../shared/assets/styles/_breakpoints.scss"],"names":[],"mappings":"AAEA;EACE;EACA;EACA;EACA;EACA;EACA;EACA;;AAEA;EACE;;ACGF;EDbF;IAcI;;EAEA;IACE;;EAEA;IACE;;EAGF;IACE;;;ACXN;EDbF;IA8BI;IACA;;EAEA;IACE;;EAIA;IACE;IACA;;EAGF;AAAA;IAEE;;EAKF;IACE;;EAGF;AAAA;IAEE;;EAKF;IACE;IACA;;EAGF;AAAA;IAEE","file":"chat-page.css"}

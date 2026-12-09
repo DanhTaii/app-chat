@@ -17,7 +17,10 @@ import { formatRelativeTime } from "@/shared/utils/format-date";
 import { useNow } from "@/shared/hooks/useNow";
 import { useBreakpointDown } from "@/shared/hooks/useMediaQuery";
 
-function ConversationList() {
+interface ConversationListProps {
+    onConversationActivated?: () => void;
+}
+function ConversationList({ onConversationActivated }: ConversationListProps = {}) {
     const { t } = useTranslation("conversation");
     const { t: tCommon } = useTranslation("common");
     const nowMs = useNow(15000);
@@ -61,7 +64,7 @@ function ConversationList() {
         handleSelectSearchedUser, handleQuickRoomAction, handleFormatRoomError,
     } = useConversationActions({
         isLoggedIn, username, trimmedKeyword, filteredCount: filteredConversations.length,
-        activeFilter, setActiveFilter, setSearchKeyword, t,
+        activeFilter, setActiveFilter, setSearchKeyword, t, onConversationActivated,
     });
 
     return (

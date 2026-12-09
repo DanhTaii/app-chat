@@ -13,6 +13,7 @@ interface MessageWindowProps {
     onToggleInfo: () => void;
     onCall: () => void;
     isCallDisabled: boolean;
+    onBack?: () => void;
 }
 
 function MessageWindow({
@@ -20,7 +21,7 @@ function MessageWindow({
     conversationType,
     onToggleInfo,
     onCall,
-    isCallDisabled,
+    isCallDisabled, onBack,
 }: MessageWindowProps) {
     // let page = 1;
 
@@ -47,6 +48,7 @@ function MessageWindow({
                         receiverName={receiverName}
                         conversationType={conversationType}
                         onToggleInfo={onToggleInfo}
+                        onBack={onBack}
                         onCall={onCall}
                         isCallDisabled={isCallDisabled}
                     />

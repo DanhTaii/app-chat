@@ -15,10 +15,11 @@ interface UseConversationActionsParams {
     setActiveFilter: (filter: ConversationFilter) => void;
     setSearchKeyword: (keyword: string) => void;
     t: TFunction<"conversation">;
+    onConversationActivated?: () => void;
 }
 
 export function useConversationActions({
-    isLoggedIn, username, trimmedKeyword, filteredCount, activeFilter, setActiveFilter, setSearchKeyword, t,
+    isLoggedIn, username, trimmedKeyword, filteredCount, activeFilter, setActiveFilter, setSearchKeyword, t, onConversationActivated,
 }: UseConversationActionsParams) {
     const dispatch = useAppDispatch();
     const quickRoomContextKey = `${isLoggedIn}|${trimmedKeyword}|${filteredCount}|${username ?? ""}`;
@@ -36,6 +37,7 @@ export function useConversationActions({
 
     const handleSelectConversation = async (conversation: ConversationItem) => {
         dispatch(selectConversation({ name: conversation.name, type: conversation.type }));
+        onConversationActivated?.();
         setSearchKeyword("");
         if (conversation.type === 0) {
             try {
@@ -55,6 +57,7 @@ export function useConversationActions({
                 throw new Error("USER_NOT_FOUND");
             }
             dispatch(addConversation({ name: targetName, type: 0 }));
+            onConversationActivated?.();
             setSearchKeyword("");
             if (activeFilter === "groups") setActiveFilter("all");
             void checkUserOnline(targetName)
@@ -66,6 +69,7 @@ export function useConversationActions({
         const roomData = mode === "join" ? await joinRoom(targetName) : await createRoom(targetName);
         const finalRoomName = roomData.name || targetName;
         dispatch(addConversation({ name: finalRoomName, type: 1 }));
+        onConversationActivated?.();
         setSearchKeyword("");
         if (activeFilter === "direct") setActiveFilter("all");
     };
@@ -73,6 +77,7 @@ export function useConversationActions({
     const handleSelectSearchedUser = () => {
         if (!trimmedKeyword) return;
         dispatch(addConversation({ name: trimmedKeyword, type: 0 }));
+        onConversationActivated?.();
         setSearchKeyword("");
         if (activeFilter === "groups") setActiveFilter("all");
         void checkUserOnline(trimmedKeyword)
