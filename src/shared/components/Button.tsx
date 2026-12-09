@@ -1,5 +1,5 @@
 import type { ButtonHTMLAttributes } from "react";
-import "./button.scss";
+import "./Button.scss";
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: "primary" | "secondary" | "outline" | "link";
