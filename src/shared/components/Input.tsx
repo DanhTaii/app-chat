@@ -1,5 +1,5 @@
 import type { InputHTMLAttributes } from 'react'
-import './input.scss'
+import './Input.scss'
 
 type InputProps = InputHTMLAttributes<HTMLInputElement>
 

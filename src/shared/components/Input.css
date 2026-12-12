@@ -20,6 +20,15 @@
   box-shadow: none;
 }
 
+.form-control[aria-invalid=true] {
+  border-color: var(--color-warning);
+}
+
+.form-control[aria-invalid=true]:focus {
+  border-color: var(--color-warning);
+  outline-color: var(--color-warning-border);
+}
+
 .form-control:disabled {
   color: var(--color-disabled-text);
   background: var(--color-disabled);
@@ -30,4 +39,4 @@
   accent-color: var(--color-primary);
 }
 
-/*# sourceMappingURL=input.css.map */
+/*# sourceMappingURL=Input.css.map */
