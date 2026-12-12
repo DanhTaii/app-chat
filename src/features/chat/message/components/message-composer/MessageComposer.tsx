@@ -22,6 +22,7 @@ export default function MessageComposer({receiverName, user, conversationType}: 
     const [mes, setMes] = useState("")
     const [mediaSendError, setMediaSendError] = useState<string | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
+    const mediaInputRef = useRef<HTMLInputElement>(null);
     const [showEmoji, setShowEmoji] = useState(false);
     const {t} = useTranslation("message");
     const {uploadFile, isUploading, error: uploadError} = useUploadMedia();
@@ -35,7 +36,7 @@ export default function MessageComposer({receiverName, user, conversationType}: 
     const handleSendMessage = async () => {
         const content = mes.trim();
 
-        if (!content) return;
+        if (!content || isUploading) return;
 
         const success = await sendMessage(content);
         if (success) {
@@ -113,15 +114,23 @@ export default function MessageComposer({receiverName, user, conversationType}: 
                                     aria-label="Chọn ảnh hoặc video"
                                     title="Chọn ảnh hoặc video"
                                     disabled={isUploading}
-                                    onClick={() => fileInputRef.current?.click()}
+                                    onClick={() => mediaInputRef.current?.click()}
                                 >
                                     <i className="fa-regular fa-image"></i>
                                 </button>
                                 <input
+                                    ref={mediaInputRef}
+                                    className="media-file-input"
+                                    type="file"
+                                    accept="image/jpeg,image/png,image/webp,image/jfif,video/mp4,video/webm,.jpg,.jpeg,.png,.webp,.jfif,.mp4,.webm"
+                                    onChange={handleFileChange}
+                                    disabled={isUploading}
+                                />
+                                <input
                                     ref={fileInputRef}
                                     className="media-file-input"
                                     type="file"
-                                    accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/plain,.jpg,.jpeg,.png,.webp,.mp4,.webm,.pdf,.doc,.docx,.xls,.xlsx,.txt"
+                                    accept="application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/plain,.pdf,.doc,.docx,.xls,.xlsx,.txt"
                                     onChange={handleFileChange}
                                     disabled={isUploading}
                                 />
@@ -138,7 +147,7 @@ export default function MessageComposer({receiverName, user, conversationType}: 
                     <div
                         className={uploadError || mediaSendError ? "media-upload-status media-upload-status--error" : "media-upload-status"}
                         role={uploadError || mediaSendError ? "alert" : "status"}>
-                        {isUploading ? "Đang tải ảnh hoặc video lên…" : uploadError || mediaSendError}
+                        {isUploading ? "Đang tải tệp lên Cloudinary…" : uploadError || mediaSendError}
                     </div>
                 )}
                 <div className={"footer-composer"}>
