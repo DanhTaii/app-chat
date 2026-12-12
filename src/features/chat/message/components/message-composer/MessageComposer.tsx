@@ -4,10 +4,11 @@ import EmojiPicker, {type EmojiClickData} from "emoji-picker-react";
 import Button from "@/shared/components/Button.tsx";
 import Input from "@/shared/components/Input";
 import {useTranslation} from "react-i18next";
-import {useRef, useState} from "react";
+import {useEffect, useRef, useState} from "react";
 import type {ChangeEvent} from "react";
 import {useSendMessage} from "@/features/chat/message/hooks/useSendMessage.ts";
 import {useUploadMedia} from "@/features/chat/message/hooks/useUploadMedia.ts";
+import {encodeEmoji} from "@/shared/utils/emoji.ts";
 
 // @ts-ignore
 // 1 là room chat |
@@ -26,11 +27,15 @@ export default function MessageComposer({receiverName, user, conversationType}: 
     const [showEmoji, setShowEmoji] = useState(false);
     const {t} = useTranslation("message");
     const {uploadFile, isUploading, error: uploadError} = useUploadMedia();
+    const emojiRef = useRef<HTMLLIElement>(null);
+    const inputRef = useRef<HTMLInputElement>(null);
 
     const {sendMessage} = useSendMessage(receiverName, user?.username ?? "", conversationType);
 
     const handleEmojiClick = (emojiData: EmojiClickData) => {
         setMes((prev) => prev + emojiData.emoji);
+        // ci này để twj động nhảy xuống và hiện con trỏ ở ô nhập
+        inputRef.current?.focus();
     };
 
     const handleSendMessage = async () => {
@@ -38,7 +43,12 @@ export default function MessageComposer({receiverName, user, conversationType}: 
 
         if (!content || isUploading) return;
 
-        const success = await sendMessage(content);
+        const encodedContent = encodeEmoji(content);
+
+        const success = await sendMessage(encodedContent);
+
+        setShowEmoji(false);
+
         if (success) {
             setMes("")
         }
@@ -72,6 +82,20 @@ export default function MessageComposer({receiverName, user, conversationType}: 
         }
     }
 
+    useEffect(() => {
+        const handleClickOutside = () => {
+            if (emojiRef.current && !emojiRef.current.contains(event?.target as Node)) {
+                setShowEmoji(false);
+            }
+        }
+
+        document.addEventListener("mousedown", handleClickOutside);
+
+        return () => {
+            document.removeEventListener("mousedown", handleClickOutside)
+        }
+    }, [])
+
     return (
         <div className={"message-footer"}>
             <div className={"footer-container"}>
@@ -85,7 +109,8 @@ export default function MessageComposer({receiverName, user, conversationType}: 
                                     <i className="fa-solid fa-paperclip"></i>
                                 </button>
                             </li>
-                            <li className={`footer-toolbar__item ${showEmoji ? "footer-toolbar__item--active" : ""}`}>
+                            <li ref={emojiRef}
+                                className={`footer-toolbar__item ${showEmoji ? "footer-toolbar__item--active" : ""}`}>
                                 <button
                                     type="button"
                                     className="media-picker-button"
@@ -98,8 +123,6 @@ export default function MessageComposer({receiverName, user, conversationType}: 
                                     <div className="emoji-picker">
                                         <EmojiPicker
                                             onEmojiClick={handleEmojiClick}
-                                            height={450}
-                                            width={350}
                                             previewConfig={{
                                                 showPreview: false
                                             }}
@@ -153,6 +176,7 @@ export default function MessageComposer({receiverName, user, conversationType}: 
                 <div className={"footer-composer"}>
                     <form className={"footer-composer__container"}>
                         <Input
+                            ref={inputRef}
                             placeholder={t("message.placeholder.enter-message")}
                             aria-label="Nhập tin nhắn"
                             className="message-input"

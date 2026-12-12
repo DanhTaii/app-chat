@@ -14,6 +14,7 @@ import {
 import {useNow} from "@/shared/hooks/useNow.ts";
 import {getStringInitials} from "@/shared/utils/format-string.ts";
 import {useMessageScroll} from "@/features/chat/message/hooks/useMessageScroll.ts";
+import {decodeEmoji} from "@/shared/utils/emoji.ts";
 
 const TIME_SEPARATOR_GAP_MS = 6 * 60 * 60 * 1000;
 
@@ -149,7 +150,8 @@ export default function MessageList({receiverName, user, conversationType}: Mess
                                                         {media ? (<MessageMedia media={media}/>) : (
                                                             <div
                                                                 className={group.isSender ? "sender-msg__content" : "receiver-msg__content"}>
-                                                                {msg.mes}
+                                                                {/*{msg.mes}*/}
+                                                                {decodeEmoji(msg.mes)}
                                                             </div>
                                                         )}
                                                         {(media || index === group.messages.length - 1) && (
