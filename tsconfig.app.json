@@ -2,7 +2,7 @@
   "compilerOptions": {
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
     "target": "es2023",
-    npx tsc -p tsconfig.app.json --traceResolution > resolution.txt    "lib": [
+    "lib": [
       "ES2023",
       "DOM"
     ],
