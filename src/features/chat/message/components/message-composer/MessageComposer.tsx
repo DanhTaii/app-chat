@@ -2,13 +2,13 @@ import './MessageComposer.scss'
 import EmojiPicker, {type EmojiClickData} from "emoji-picker-react";
 // @ts-ignore
 import Button from "@/shared/components/Button.tsx";
-import Input from "@/shared/components/Input";
 import {useTranslation} from "react-i18next";
 import {useEffect, useRef, useState} from "react";
 import type {ChangeEvent} from "react";
 import {useSendMessage} from "@/features/chat/message/hooks/useSendMessage.ts";
 import {useUploadMedia} from "@/features/chat/message/hooks/useUploadMedia.ts";
 import {encodeEmoji} from "@/shared/utils/emoji.ts";
+import RichTextEditor, {type RichTextEditorHandle} from "./RichTextEditor";
 
 // @ts-ignore
 // 1 là room chat |
@@ -20,39 +20,54 @@ type MessageComposerProps = {
 };
 
 export default function MessageComposer({receiverName, user, conversationType}: MessageComposerProps) {
-    const [mes, setMes] = useState("")
+    // ngôn ngữ
+    const {t} = useTranslation("message");
+
+    // nội dung tin nhắn
+    const [mes, setMes] = useState("");
+    const [plainMes, setPlainMes] = useState("");
+
+    // file upload
     const [mediaSendError, setMediaSendError] = useState<string | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
     const mediaInputRef = useRef<HTMLInputElement>(null);
-    const [showEmoji, setShowEmoji] = useState(false);
-    const {t} = useTranslation("message");
     const {uploadFile, isUploading, error: uploadError} = useUploadMedia();
+
+    // emoji
+    const [showEmoji, setShowEmoji] = useState(false);
     const emojiRef = useRef<HTMLLIElement>(null);
-    const inputRef = useRef<HTMLInputElement>(null);
+
+    // RICH TEXT
+    const [showRichText, setShowRichText] = useState(false);
+    const editorRef = useRef<RichTextEditorHandle>(null);
 
     const {sendMessage} = useSendMessage(receiverName, user?.username ?? "", conversationType);
 
+    // xử lý logic
     const handleEmojiClick = (emojiData: EmojiClickData) => {
-        setMes((prev) => prev + emojiData.emoji);
-        // ci này để twj động nhảy xuống và hiện con trỏ ở ô nhập
-        inputRef.current?.focus();
+        // setMes((prev) => prev + emojiData.emoji);
+        // // ci này để twj động nhảy xuống và hiện con trỏ ở ô nhập
+        // inputRef.current?.focus();
+        editorRef.current?.insertText(emojiData.emoji);
+        editorRef.current?.focus();
     };
 
     const handleSendMessage = async () => {
-        const content = mes.trim();
-
+        const content = plainMes.trim();
         if (!content || isUploading) return;
 
         const encodedContent = encodeEmoji(content);
-
         const success = await sendMessage(encodedContent);
 
         setShowEmoji(false);
+        setShowRichText(false)
 
         if (success) {
-            setMes("")
+            setMes("");
+            setPlainMes("");
+            editorRef.current?.clear();
         }
-    }
+    };
 
     const handleFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files?.[0];
@@ -113,8 +128,9 @@ export default function MessageComposer({receiverName, user, conversationType}: 
                                 className={`footer-toolbar__item ${showEmoji ? "footer-toolbar__item--active" : ""}`}>
                                 <button
                                     type="button"
-                                    className="media-picker-button"
+                                    className="media-picker-button "
                                     onClick={() => setShowEmoji(prev => !prev)}
+                                    title={"Emoji"}
                                 >
                                     <i className="fa-regular fa-face-laugh"></i>
                                 </button>
@@ -158,11 +174,17 @@ export default function MessageComposer({receiverName, user, conversationType}: 
                                     disabled={isUploading}
                                 />
                             </li>
+                            <li className="footer-toolbar__item">
+                                <button
+                                    type="button"
+                                    className={`media-picker-button ${showRichText ? "footer-toolbar__item--active" : ""}`}
+                                    title="Định dạng văn bản"
+                                    onClick={() => setShowRichText(prev => !prev)}
+                                >
+                                    <i className="fa-solid fa-text-height"></i>
+                                </button>
+                            </li>
                         </ul>
-                    </div>
-
-                    <div>
-                        <i className="fa-solid fa-ellipsis"></i>
                     </div>
 
                 </div>
@@ -175,25 +197,65 @@ export default function MessageComposer({receiverName, user, conversationType}: 
                 )}
                 <div className={"footer-composer"}>
                     <form className={"footer-composer__container"}>
-                        <Input
-                            ref={inputRef}
-                            placeholder={t("message.placeholder.enter-message")}
-                            aria-label="Nhập tin nhắn"
-                            className="message-input"
-                            value={mes}
-                            onChange={event => setMes(event.target.value)}
-                            onKeyDown={(e) => {
-                                if (e.key === "Enter") {
-                                    e.preventDefault();
-                                    handleSendMessage();
-                                }
-                            }}
-                        />
+                        <div className={"content"}>
+                            <RichTextEditor
+                                ref={editorRef}
+                                placeholder={t("message.placeholder.enter-message")}
+                                onChange={(html, text) => {
+                                    setMes(html);
+                                    setPlainMes(text);
+                                }}
+                                onEnter={handleSendMessage}
+                            />
 
-                        <Button type="button" className="btn" onClick={handleSendMessage}>
-                            {/*{t("message.button.send")}*/}
-                            <i className="fa-solid fa-paper-plane"></i>
-                        </Button>
+                            <Button type="button" className="btn" onClick={handleSendMessage}>
+                                {/*{t("message.button.send")}*/}
+                                <i className="fa-solid fa-paper-plane"></i>
+                            </Button>
+                        </div>
+
+                        {showRichText && (
+                            <div className="rich-text-toolbar">
+                                {/*nút in đậm*/}
+                                <button type="button"
+                                    className={editorRef.current?.isActive("bold") ? "active" : ""}
+                                    title="In đậm"
+                                    onClick={() => editorRef.current?.toggleBold()}
+                                >
+                                    <b>B</b>
+                                </button>
+
+                                {/*nút in nghiêng*/}
+                                <button
+                                    type="button"
+                                    className={editorRef.current?.isActive("italic") ? "active" : ""}
+                                    title="In nghiêng"
+                                    onClick={() => editorRef.current?.toggleItalic()}
+                                >
+                                    <i>I</i>
+                                </button>
+
+                                {/*nút gạch chân*/}
+                                <button
+                                    type="button"
+                                    className={editorRef.current?.isActive("underline") ? "active" : ""}
+                                    title="Gạch chân"
+                                    onClick={() => editorRef.current?.toggleUnderline()}
+                                >
+                                    <u>U</u>
+                                </button>
+
+                                {/*tô màu nè*/}
+                                <label className="rich-text-toolbar__color" title="Đổi màu chữ">
+                                    <i className="fa-solid fa-palette"></i>
+                                    <input type="color"
+                                        onChange={(event) => {
+                                            editorRef.current?.setColor(event.target.value);
+                                        }}
+                                    />
+                                </label>
+                            </div>
+                        )}
                     </form>
                 </div>
             </div>
