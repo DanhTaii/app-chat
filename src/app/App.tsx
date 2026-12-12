@@ -2,11 +2,11 @@ import { useEffect, useState } from "react";
 import { RouterProvider } from "react-router-dom";
 import { useAppDispatch } from "./store/hooks";
 import { router } from "./router/router";
-import chatSocket from "../shared/services/socket/socketService";
-import { reLogin } from "../features/auth/session/api/sessionApi";
-import {checkAndGetSession,clearSession,saveSession} from "../features/auth/session/services/authSession";
-import { loginSuccess, logout as logoutSuccess } from "../features/auth/store/authSlice";
-import type { User } from "../features/auth/types";
+import chatSocket from "@/shared/services/socket/socketService";
+import { reLogin } from "@/features/auth/session/api/sessionApi";
+import {checkAndGetSession,clearSession,saveSession} from "@/features/auth/session/services/authSession";
+import { loginSuccess, logout as logoutSuccess } from "@/features/auth/store/authSlice";
+import type { User } from "@/features/auth/types";
 
 let restoreSessionRequest: Promise<User | null> | null = null;
 
@@ -182,7 +182,7 @@ function App() {
                     // neu day la do mang
                     else {
                         // loi mang thi wait lau hon
-                        retryDelay = Math.min(retryDelay * 2, 10000);
+                        retryDelay = Math.min(retryDelay * 2, 5000);
                     }
                 } finally {
                     reconnecting = false;

@@ -9,6 +9,7 @@ import type {ChangeEvent} from "react";
 import {useSendMessage} from "@/features/chat/message/hooks/useSendMessage.ts";
 import {useUploadMedia} from "@/features/chat/message/hooks/useUploadMedia.ts";
 import {encodeEmoji} from "@/shared/utils/emoji.ts";
+import GifPicker from "@/features/chat/message/components/gif-picker/GifPicker.tsx";
 
 // @ts-ignore
 // 1 là room chat |
@@ -25,9 +26,11 @@ export default function MessageComposer({receiverName, user, conversationType}: 
     const fileInputRef = useRef<HTMLInputElement>(null);
     const mediaInputRef = useRef<HTMLInputElement>(null);
     const [showEmoji, setShowEmoji] = useState(false);
+    const [showGifPicker, setShowGifPicker] = useState(false);
     const {t} = useTranslation("message");
     const {uploadFile, isUploading, error: uploadError} = useUploadMedia();
     const emojiRef = useRef<HTMLLIElement>(null);
+    const gifRef = useRef<HTMLLIElement>(null);
     const inputRef = useRef<HTMLInputElement>(null);
 
     const {sendMessage} = useSendMessage(receiverName, user?.username ?? "", conversationType);
@@ -36,6 +39,15 @@ export default function MessageComposer({receiverName, user, conversationType}: 
         setMes((prev) => prev + emojiData.emoji);
         // ci này để twj động nhảy xuống và hiện con trỏ ở ô nhập
         inputRef.current?.focus();
+    };
+
+    const handleGifSelect = (gifUrl: string) => {
+        try {
+            if (sendMessage(gifUrl)) setShowGifPicker(false);
+            else setMediaSendError("Không gửi được GIF");
+        } catch {
+            setMediaSendError("Không gửi được GIF");
+        }
     };
 
     const handleSendMessage = async () => {
@@ -48,6 +60,7 @@ export default function MessageComposer({receiverName, user, conversationType}: 
         const success = await sendMessage(encodedContent);
 
         setShowEmoji(false);
+        setShowGifPicker(false);
 
         if (success) {
             setMes("")
@@ -83,9 +96,12 @@ export default function MessageComposer({receiverName, user, conversationType}: 
     }
 
     useEffect(() => {
-        const handleClickOutside = () => {
-            if (emojiRef.current && !emojiRef.current.contains(event?.target as Node)) {
+        const handleClickOutside = (event: MouseEvent) => {
+            if (!emojiRef.current?.contains(event.target as Node)) {
                 setShowEmoji(false);
+            }
+            if (!gifRef.current?.contains(event.target as Node)) {
+                setShowGifPicker(false);
             }
         }
 
@@ -114,21 +130,22 @@ export default function MessageComposer({receiverName, user, conversationType}: 
                                 <button
                                     type="button"
                                     className="media-picker-button"
-                                    onClick={() => setShowEmoji(prev => !prev)}
+                                    aria-label="Chọn emoji"
+                                    title="Emoji"
+                                    aria-expanded={showEmoji}
+                                    onClick={() => { setShowEmoji(prev => !prev); setShowGifPicker(false); }}
                                 >
                                     <i className="fa-regular fa-face-laugh"></i>
                                 </button>
-
-                                {showEmoji && (
-                                    <div className="emoji-picker">
-                                        <EmojiPicker
-                                            onEmojiClick={handleEmojiClick}
-                                            previewConfig={{
-                                                showPreview: false
-                                            }}
-                                        />
-                                    </div>
-                                )}
+                                {showEmoji && <div className="emoji-picker"><EmojiPicker onEmojiClick={handleEmojiClick} previewConfig={{showPreview: false}} /></div>}
+                            </li>
+                            <li ref={gifRef} className={`footer-toolbar__item ${showGifPicker ? "footer-toolbar__item--active" : ""}`}>
+                                <button type="button" className="media-picker-button gif-picker-trigger" aria-label="Chọn GIF" title="GIF"
+                                        aria-expanded={showGifPicker}
+                                        onClick={() => { setShowGifPicker(prev => !prev); setShowEmoji(false); }}>
+                                    GIF
+                                </button>
+                                {showGifPicker && <GifPicker onSelect={handleGifSelect} />}
                             </li>
                             <li className={"footer-toolbar__item"}>
                                 <button
