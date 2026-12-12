@@ -4,7 +4,7 @@ import type {Message} from "@/features/chat/message/types.ts";
 import {Fragment, useState} from "react";
 import {useMessage} from "@/features/chat/message/hooks/useMessage.ts";
 import MessageMedia from "@/features/chat/message/components/message-media/MessageMedia.tsx";
-import {getCloudinaryMedia} from "@/features/chat/message/utils/getCloudinaryMedia.ts";
+import {getMessageMedia} from "@/features/chat/message/utils/getMessageMedia.ts";
 import {
     formatClockTime,
     formatDayMonthYear,
@@ -144,7 +144,7 @@ export default function MessageList({receiverName, user, conversationType}: Mess
                                         }
                                         {
                                             group.messages.map((msg, index) => {
-                                                const media = getCloudinaryMedia(msg.mes);
+                                                const media = getMessageMedia(msg.mes);
                                                 return (
                                                     <li key={index} className={media ? "message-media-message" : undefined}>
                                                         {media ? (<MessageMedia media={media}/>) : (
