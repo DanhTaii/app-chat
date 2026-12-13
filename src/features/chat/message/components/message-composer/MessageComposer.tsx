@@ -9,6 +9,7 @@ import {useSendMessage} from "@/features/chat/message/hooks/useSendMessage.ts";
 import {useUploadMedia} from "@/features/chat/message/hooks/useUploadMedia.ts";
 import {encodeEmoji} from "@/shared/utils/emoji.ts";
 import RichTextEditor, {type RichTextEditorHandle} from "./RichTextEditor";
+import GifPicker from "@/features/chat/message/components/gif-picker/GifPicker.tsx";
 
 // @ts-ignore
 // 1 là room chat |
@@ -35,11 +36,33 @@ export default function MessageComposer({receiverName, user, conversationType}: 
 
     // emoji
     const [showEmoji, setShowEmoji] = useState(false);
+    const [showGifPicker, setShowGifPicker] = useState(false);
+    const {t} = useTranslation("message");
+    const {uploadFile, isUploading, error: uploadError} = useUploadMedia();
     const emojiRef = useRef<HTMLLIElement>(null);
 
     // RICH TEXT
     const [showRichText, setShowRichText] = useState(false);
     const editorRef = useRef<RichTextEditorHandle>(null);
+    const [editorState, setEditorState] = useState<{
+        isBold: boolean;
+        isItalic: boolean;
+        isUnderline: boolean;
+        isStrike: boolean;
+        fontSize?: string;
+        color?: string;
+        isBulletList: boolean;
+        isOrderedList: boolean;
+    }>({
+        isBold: false,
+        isItalic: false,
+        isUnderline: false,
+        isStrike: false,
+        isBulletList: false,
+        isOrderedList: false
+    });
+    const gifRef = useRef<HTMLLIElement>(null);
+    const inputRef = useRef<HTMLInputElement>(null);
 
     const {sendMessage} = useSendMessage(receiverName, user?.username ?? "", conversationType);
 
@@ -52,6 +75,15 @@ export default function MessageComposer({receiverName, user, conversationType}: 
         editorRef.current?.focus();
     };
 
+    const handleGifSelect = (gifUrl: string) => {
+        try {
+            if (sendMessage(gifUrl)) setShowGifPicker(false);
+            else setMediaSendError("Không gửi được GIF");
+        } catch {
+            setMediaSendError("Không gửi được GIF");
+        }
+    };
+
     const handleSendMessage = async () => {
         const content = plainMes.trim();
         if (!content || isUploading) return;
@@ -60,6 +92,7 @@ export default function MessageComposer({receiverName, user, conversationType}: 
         const success = await sendMessage(encodedContent);
 
         setShowEmoji(false);
+        setShowGifPicker(false);
         setShowRichText(false)
 
         if (success) {
@@ -98,9 +131,12 @@ export default function MessageComposer({receiverName, user, conversationType}: 
     }
 
     useEffect(() => {
-        const handleClickOutside = () => {
-            if (emojiRef.current && !emojiRef.current.contains(event?.target as Node)) {
+        const handleClickOutside = (event: MouseEvent) => {
+            if (!emojiRef.current?.contains(event.target as Node)) {
                 setShowEmoji(false);
+            }
+            if (!gifRef.current?.contains(event.target as Node)) {
+                setShowGifPicker(false);
             }
         }
 
@@ -128,23 +164,26 @@ export default function MessageComposer({receiverName, user, conversationType}: 
                                 className={`footer-toolbar__item ${showEmoji ? "footer-toolbar__item--active" : ""}`}>
                                 <button
                                     type="button"
+                                    className="media-picker-button"
+                                    aria-label="Chọn emoji"
+                                    title="Emoji"
+                                    aria-expanded={showEmoji}
+                                    onClick={() => { setShowEmoji(prev => !prev); setShowGifPicker(false); }}
                                     className="media-picker-button "
                                     onClick={() => setShowEmoji(prev => !prev)}
                                     title={"Emoji"}
                                 >
                                     <i className="fa-regular fa-face-laugh"></i>
                                 </button>
-
-                                {showEmoji && (
-                                    <div className="emoji-picker">
-                                        <EmojiPicker
-                                            onEmojiClick={handleEmojiClick}
-                                            previewConfig={{
-                                                showPreview: false
-                                            }}
-                                        />
-                                    </div>
-                                )}
+                                {showEmoji && <div className="emoji-picker"><EmojiPicker onEmojiClick={handleEmojiClick} previewConfig={{showPreview: false}} /></div>}
+                            </li>
+                            <li ref={gifRef} className={`footer-toolbar__item ${showGifPicker ? "footer-toolbar__item--active" : ""}`}>
+                                <button type="button" className="media-picker-button gif-picker-trigger" aria-label="Chọn GIF" title="GIF"
+                                        aria-expanded={showGifPicker}
+                                        onClick={() => { setShowGifPicker(prev => !prev); setShowEmoji(false); }}>
+                                    GIF
+                                </button>
+                                {showGifPicker && <GifPicker onSelect={handleGifSelect} />}
                             </li>
                             <li className={"footer-toolbar__item"}>
                                 <button
@@ -181,7 +220,7 @@ export default function MessageComposer({receiverName, user, conversationType}: 
                                     title="Định dạng văn bản"
                                     onClick={() => setShowRichText(prev => !prev)}
                                 >
-                                    <i className="fa-solid fa-text-height"></i>
+                                    <i className="fa-solid fa-font"></i>
                                 </button>
                             </li>
                         </ul>
@@ -206,6 +245,8 @@ export default function MessageComposer({receiverName, user, conversationType}: 
                                     setPlainMes(text);
                                 }}
                                 onEnter={handleSendMessage}
+                                setEditorState={setEditorState}
+                                setShowRichText={setShowRichText}
                             />
 
                             <Button type="button" className="btn" onClick={handleSendMessage}>
@@ -217,8 +258,9 @@ export default function MessageComposer({receiverName, user, conversationType}: 
                         {showRichText && (
                             <div className="rich-text-toolbar">
                                 {/*nút in đậm*/}
-                                <button type="button"
-                                    className={editorRef.current?.isActive("bold") ? "active" : ""}
+                                <button
+                                    type="button"
+                                    className={editorState.isBold ? "active" : ""}
                                     title="In đậm"
                                     onClick={() => editorRef.current?.toggleBold()}
                                 >
@@ -228,7 +270,7 @@ export default function MessageComposer({receiverName, user, conversationType}: 
                                 {/*nút in nghiêng*/}
                                 <button
                                     type="button"
-                                    className={editorRef.current?.isActive("italic") ? "active" : ""}
+                                    className={editorState.isItalic ? "active" : ""}
                                     title="In nghiêng"
                                     onClick={() => editorRef.current?.toggleItalic()}
                                 >
@@ -238,22 +280,73 @@ export default function MessageComposer({receiverName, user, conversationType}: 
                                 {/*nút gạch chân*/}
                                 <button
                                     type="button"
-                                    className={editorRef.current?.isActive("underline") ? "active" : ""}
+                                    className={editorState.isUnderline ? "active" : ""}
                                     title="Gạch chân"
                                     onClick={() => editorRef.current?.toggleUnderline()}
                                 >
                                     <u>U</u>
                                 </button>
 
-                                {/*tô màu nè*/}
-                                <label className="rich-text-toolbar__color" title="Đổi màu chữ">
-                                    <i className="fa-solid fa-palette"></i>
-                                    <input type="color"
+                                {/*nút gạch ngang*/}
+                                <button
+                                    type="button"
+                                    className={editorState.isStrike ? "active" : ""}
+                                    title="Gạch ngang"
+                                    onClick={() => editorRef.current?.toggleStrike()}
+                                >
+                                    <s>S</s>
+                                </button>
+
+                                <label className={`rich-text-toolbar__size ${editorState.fontSize ? "active" : ""}`} title="Cỡ chữ">
+                                    <i className="fa-solid fa-text-height"></i>
+                                    <select aria-label="Cỡ chữ" value={editorState.fontSize ?? ""}
                                         onChange={(event) => {
-                                            editorRef.current?.setColor(event.target.value);
+                                            const size = event.target.value;
+                                            if (size) editorRef.current?.setFontSize(size);
+                                            else editorRef.current?.unsetFontSize();
                                         }}
+                                    >
+                                        <option value="">Mặc định</option>
+                                        <option value="14px">Nhỏ</option>
+                                        <option value="20px">Lớn</option>
+                                        <option value="26px">Rất lớn</option>
+                                    </select>
+                                </label>
+
+                                {/*tô màu nè*/}
+                                <label
+                                    className={`rich-text-toolbar__color ${editorState.color ? "active" : ""}`}
+                                    title="Đổi màu chữ">
+                                    <i className="fa-solid fa-palette" style={{color: editorState.color}}></i>
+                                    <input type="color"
+                                           value={editorState.color ?? "#000000"}
+                                           onChange={(event) => {
+                                               editorRef.current?.setColor(event.target.value);
+                                           }}
                                     />
                                 </label>
+
+                                {editorState.color && (
+                                    <button
+                                        type="button"
+                                        title="Bỏ màu chữ"
+                                        onClick={() => editorRef.current?.unsetColor()}
+                                    >
+                                        <i className="fa-solid fa-droplet-slash"></i>
+                                    </button>
+                                )}
+
+                                <button type="button" title="Danh sách chấm"
+                                        className={editorState.isBulletList ? "active" : ""}
+                                        onClick={() => editorRef.current?.toggleBulletList()}>
+                                    <i className="fa-solid fa-list-ul"></i>
+                                </button>
+
+                                <button type="button" title="Danh sách số"
+                                        className={editorState.isOrderedList ? "active" : ""}
+                                        onClick={() => editorRef.current?.toggleOrderedList()}>
+                                    <i className="fa-solid fa-list-ol"></i>
+                                </button>
                             </div>
                         )}
                     </form>

@@ -10,7 +10,7 @@
   .message-list {
     height: 100%;
     width: 100%;
-    padding: 0 30px;
+    padding: 0 30px 20px;
     overflow-y: auto;
     min-height: 0;
 
@@ -120,6 +120,36 @@
           @include msg-time($color-text: var(--color-outgoing-message-text));
         }
       }
+    }
+
+    .receiver-msg__block .receiver-msg__list-content li.message-link-message,
+    .sender-msg__block .sender-msg__list-content li.message-link-message {
+      width: min(420px, 60%);
+      max-width: 60%;
+      min-width: 0;
+      box-sizing: border-box;
+    }
+
+    .message-link {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .message-link__domain {
+      font-weight: var(--font-weight-semi-bold);
+    }
+
+    .message-link__raw {
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .message-link__domain,
+    .message-link__raw {
+      min-width: 0;
+      color: inherit;
     }
 
     //-------- BÊN MEDIA (FILE, ẢNH, VIDEO, . . .)

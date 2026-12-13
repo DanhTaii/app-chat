@@ -4,7 +4,7 @@ import type {Message} from "@/features/chat/message/types.ts";
 import {Fragment, useState} from "react";
 import {useMessage} from "@/features/chat/message/hooks/useMessage.ts";
 import MessageMedia from "@/features/chat/message/components/message-media/MessageMedia.tsx";
-import {getCloudinaryMedia} from "@/features/chat/message/utils/getCloudinaryMedia.ts";
+import {getMessageMedia} from "@/features/chat/message/utils/getMessageMedia.ts";
 import {
     formatClockTime,
     formatDayMonthYear,
@@ -15,6 +15,8 @@ import {useNow} from "@/shared/hooks/useNow.ts";
 import {getStringInitials} from "@/shared/utils/format-string.ts";
 import {useMessageScroll} from "@/features/chat/message/hooks/useMessageScroll.ts";
 import {decodeEmoji} from "@/shared/utils/emoji.ts";
+import {getMessageLink} from "@/features/chat/message/utils/getMessageLink.ts";
+import MessageLink from "@/features/chat/message/components/message-link/MessageLink.tsx";
 
 const TIME_SEPARATOR_GAP_MS = 6 * 60 * 60 * 1000;
 
@@ -144,10 +146,11 @@ export default function MessageList({receiverName, user, conversationType}: Mess
                                         }
                                         {
                                             group.messages.map((msg, index) => {
-                                                const media = getCloudinaryMedia(msg.mes);
+                                                const media = getMessageMedia(msg.mes);
+                                                const link = media ? null : getMessageLink(msg.mes);
                                                 return (
-                                                    <li key={index} className={media ? "message-media-message" : undefined}>
-                                                        {media ? (<MessageMedia media={media}/>) : (
+                                                    <li key={index} className={media ? "message-media-message" : link ? "message-link-message" : undefined}>
+                                                        {media ? (<MessageMedia media={media}/>) : link ? <MessageLink link={link}/> : (
                                                             <div
                                                                 className={group.isSender ? "sender-msg__content" : "receiver-msg__content"}>
                                                                 {/*{msg.mes}*/}
