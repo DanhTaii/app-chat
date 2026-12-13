@@ -1,5 +1,5 @@
 import './MessageComposer.scss'
-import EmojiPicker, {type EmojiClickData} from "emoji-picker-react";
+import type {EmojiClickData} from "emoji-picker-react";
 // @ts-ignore
 import Button from "@/shared/components/Button.tsx";
 import Input from "@/shared/components/Input";
@@ -9,7 +9,7 @@ import type {ChangeEvent} from "react";
 import {useSendMessage} from "@/features/chat/message/hooks/useSendMessage.ts";
 import {useUploadMedia} from "@/features/chat/message/hooks/useUploadMedia.ts";
 import {encodeEmoji} from "@/shared/utils/emoji.ts";
-import GifPicker from "@/features/chat/message/components/gif-picker/GifPicker.tsx";
+import ExpressionPicker from "@/features/chat/message/components/expression-picker/ExpressionPicker.tsx";
 
 // @ts-ignore
 // 1 là room chat |
@@ -25,12 +25,10 @@ export default function MessageComposer({receiverName, user, conversationType}: 
     const [mediaSendError, setMediaSendError] = useState<string | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
     const mediaInputRef = useRef<HTMLInputElement>(null);
-    const [showEmoji, setShowEmoji] = useState(false);
-    const [showGifPicker, setShowGifPicker] = useState(false);
+    const [showPicker, setShowPicker] = useState(false);
     const {t} = useTranslation("message");
     const {uploadFile, isUploading, error: uploadError} = useUploadMedia();
-    const emojiRef = useRef<HTMLLIElement>(null);
-    const gifRef = useRef<HTMLLIElement>(null);
+    const pickerRef = useRef<HTMLLIElement>(null);
     const inputRef = useRef<HTMLInputElement>(null);
 
     const {sendMessage} = useSendMessage(receiverName, user?.username ?? "", conversationType);
@@ -43,10 +41,20 @@ export default function MessageComposer({receiverName, user, conversationType}: 
 
     const handleGifSelect = (gifUrl: string) => {
         try {
-            if (sendMessage(gifUrl)) setShowGifPicker(false);
+            if (sendMessage(gifUrl)) setShowPicker(false);
             else setMediaSendError("Không gửi được GIF");
         } catch {
             setMediaSendError("Không gửi được GIF");
+        }
+    };
+
+    const handleStickerSelect = (stickerUrl: string) => {
+        setMediaSendError(null);
+        try {
+            if (sendMessage(stickerUrl)) setShowPicker(false);
+            else setMediaSendError("Không gửi được Sticker");
+        } catch {
+            setMediaSendError("Không gửi được Sticker");
         }
     };
 
@@ -59,8 +67,7 @@ export default function MessageComposer({receiverName, user, conversationType}: 
 
         const success = await sendMessage(encodedContent);
 
-        setShowEmoji(false);
-        setShowGifPicker(false);
+        setShowPicker(false);
 
         if (success) {
             setMes("")
@@ -97,11 +104,8 @@ export default function MessageComposer({receiverName, user, conversationType}: 
 
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
-            if (!emojiRef.current?.contains(event.target as Node)) {
-                setShowEmoji(false);
-            }
-            if (!gifRef.current?.contains(event.target as Node)) {
-                setShowGifPicker(false);
+            if (!pickerRef.current?.contains(event.target as Node)) {
+                setShowPicker(false);
             }
         }
 
@@ -125,27 +129,25 @@ export default function MessageComposer({receiverName, user, conversationType}: 
                                     <i className="fa-solid fa-paperclip"></i>
                                 </button>
                             </li>
-                            <li ref={emojiRef}
-                                className={`footer-toolbar__item ${showEmoji ? "footer-toolbar__item--active" : ""}`}>
+                            <li ref={pickerRef}
+                                className={`footer-toolbar__item ${showPicker ? "footer-toolbar__item--active" : ""}`}>
                                 <button
                                     type="button"
                                     className="media-picker-button"
-                                    aria-label="Chọn emoji"
-                                    title="Emoji"
-                                    aria-expanded={showEmoji}
-                                    onClick={() => { setShowEmoji(prev => !prev); setShowGifPicker(false); }}
+                                    aria-label="Chọn Sticker, Emoji hoặc GIF"
+                                    title="Sticker, Emoji, GIF"
+                                    aria-expanded={showPicker}
+                                    onClick={() => setShowPicker(prev => !prev)}
                                 >
                                     <i className="fa-regular fa-face-laugh"></i>
                                 </button>
-                                {showEmoji && <div className="emoji-picker"><EmojiPicker onEmojiClick={handleEmojiClick} previewConfig={{showPreview: false}} /></div>}
-                            </li>
-                            <li ref={gifRef} className={`footer-toolbar__item ${showGifPicker ? "footer-toolbar__item--active" : ""}`}>
-                                <button type="button" className="media-picker-button gif-picker-trigger" aria-label="Chọn GIF" title="GIF"
-                                        aria-expanded={showGifPicker}
-                                        onClick={() => { setShowGifPicker(prev => !prev); setShowEmoji(false); }}>
-                                    GIF
-                                </button>
-                                {showGifPicker && <GifPicker onSelect={handleGifSelect} />}
+                                {showPicker && (
+                                    <ExpressionPicker
+                                        onEmojiSelect={handleEmojiClick}
+                                        onStickerSelect={handleStickerSelect}
+                                        onGifSelect={handleGifSelect}
+                                    />
+                                )}
                             </li>
                             <li className={"footer-toolbar__item"}>
                                 <button
