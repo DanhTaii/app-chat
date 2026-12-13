@@ -3,11 +3,12 @@
 
 .message-footer {
   background-color: var(--color-surface-background);
-  height: 120px;
   width: 100%;
+  height: auto;
+  flex-shrink: 0;
 
   .footer-toolbar {
-    padding: 10px;
+    padding: 5px;
     border-bottom: 1px solid var(--color-overlay-border);
 
     @include mixins.flex-layout(
@@ -16,31 +17,32 @@
 
     .footer-toolbar__list-container {
       .footer-toolbar__list {
-        @include mixins.flex-layout(
-                $justify: center,
-                $gap: 20px
-        );
+        @include mixins.flex-layout($justify: center, $gap: 10px);
       }
 
       .footer-toolbar__item {
         position: relative;
-        font-size: var(--font-size-24px);
-
-        &:hover {
-          cursor: pointer;
-        }
+        font-size: var(--font-size-extra-large);
 
         .media-picker-button {
-          padding: 0;
           border: 0;
           color: inherit;
           background: transparent;
           font: inherit;
           cursor: pointer;
+          padding: 2px 8px;
+          width: 36px;
+          height: 36px;
 
           &:disabled {
             cursor: wait;
             opacity: 0.55;
+          }
+
+          &:hover {
+            background-color: var(--color-hover);
+            cursor: pointer;
+            border-radius: 10px;
           }
         }
 
@@ -50,7 +52,15 @@
       }
 
       .footer-toolbar__item--active {
-        z-index: 10000;
+        z-index: 10000 !important;
+        border-radius: 10px !important;
+        background-color: var(--color-hover) !important;
+
+        &:hover {
+          background-color: var(--color-hover);
+          cursor: pointer;
+          border-radius: 10px;
+        }
       }
 
       .emoji-picker {
@@ -194,28 +204,124 @@
   }
 
   .footer-composer__container {
-    @include mixins.flex-layout;
-    padding: 10px;
+    @include mixins.flex-layout($align: stretch, $direction: column);
+    width: 100%;
+    overflow: hidden;
+    color: var(--color-primary-text);
+    background-color: var(--color-chat-input-background);
 
-    .message-input {
-      height: 100% !important;
-      margin-right: 10px;
-      border: none;
-      color: var(--color-primary-text);
-      background-color: var(--color-chat-input-background);
-      font-size: var(--font-size-large);
+    .content {
+      @include mixins.flex-layout;
+      width: 100%;
+      padding: 20px 10px;
 
-      &::placeholder {
-        color: var(--color-chat-placeholder);
+      // này là wrapper của TipTapp
+      .rich-editor__content {
+        width: 100%;
+
+        // cái này là phần tử đang chứa phần tin nhăn
+        .message-input {
+          width: 100%;
+          min-height: 24px;
+          max-height: 120px;
+          overflow-y: auto;
+
+          margin-right: 10px;
+          border: none;
+          font-size: var(--font-size-large);
+          color: var(--color-primary-text);
+
+          &:focus {
+            outline: none;
+            box-shadow: none;
+          }
+
+          p {
+            margin: 0;
+          }
+
+          // cái này rieneg cho bên placeholder
+          p.is-editor-empty:first-child::before {
+            content: attr(data-placeholder);
+            color: var(--color-chat-placeholder);
+            float: left;
+            height: 0;
+            pointer-events: none;
+          }
+
+          // hiển thị lại các bullet
+          // do trước đó có scss xóa đi ddinjhj dạng của bullet
+          ul {
+            padding-left: 24px;
+            margin: 0;
+          }
+
+          ul {
+            list-style: disc;
+          }
+        }
+      }
+    }
+
+    .rich-text-toolbar {
+      @include mixins.flex-layout($gap: 8px);
+      width: 100%;
+      padding: 8px 12px;
+      border-top: 1px solid var(--color-border);
+
+      // xử lý chung cho các nút đậm, nghiêng, gạch, màu
+      button, .rich-text-toolbar__color, .rich-text-toolbar__size {
+        @include mixins.flex-layout($justify: center, $align: center);
+        width: 32px;
+        height: 32px;
+        border: none;
+        border-radius: 6px;
+        background-color: var(--color-surface-background);
+        cursor: pointer;
+
+        &:hover {
+          background-color: var(--color-hover);
+        }
+
+        &.active {
+          background-color: var(--color-hover);
+          color: var(--color-primary);
+        }
       }
 
-      &:focus {
-        outline: none;
-        box-shadow: none;
+      // xử lý riêng cho tô màu
+      .rich-text-toolbar__color {
+        position: relative;
+
+        input {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          opacity: 0;
+        }
+      }
+
+      .rich-text-toolbar__size {
+        position: relative;
+
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+
+        width: 32px;
+        height: 32px;
+        cursor: pointer;
+
+        select {
+          position: absolute;
+          inset: 0;
+          width: 100%;
+          opacity: 0;
+          cursor: pointer;
+        }
       }
     }
   }
-
 }
 
 .media-upload-status {

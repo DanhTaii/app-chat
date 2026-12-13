@@ -53,6 +53,25 @@
       border: 1px solid $color-border;
       overflow-wrap: anywhere;
       word-break: break-word;
+
+      .message-content {
+        overflow-wrap: anywhere !important;
+
+        p {
+          margin: 0 !important;
+        }
+
+        ul {
+          list-style: disc;
+          padding-left: 20px !important;
+          margin: 4px 0 !important;
+        }
+
+        li {
+          margin: 0;
+          padding: 0;
+        }
+      }
     }
 
     @mixin msg-time($color-text) {
