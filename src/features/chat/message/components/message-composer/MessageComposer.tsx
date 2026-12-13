@@ -37,8 +37,6 @@ export default function MessageComposer({receiverName, user, conversationType}: 
     // emoji
     const [showEmoji, setShowEmoji] = useState(false);
     const [showGifPicker, setShowGifPicker] = useState(false);
-    const {t} = useTranslation("message");
-    const {uploadFile, isUploading, error: uploadError} = useUploadMedia();
     const emojiRef = useRef<HTMLLIElement>(null);
 
     // RICH TEXT
@@ -61,8 +59,9 @@ export default function MessageComposer({receiverName, user, conversationType}: 
         isBulletList: false,
         isOrderedList: false
     });
+
+    // GIF
     const gifRef = useRef<HTMLLIElement>(null);
-    const inputRef = useRef<HTMLInputElement>(null);
 
     const {sendMessage} = useSendMessage(receiverName, user?.username ?? "", conversationType);
 
@@ -166,24 +165,31 @@ export default function MessageComposer({receiverName, user, conversationType}: 
                                     type="button"
                                     className="media-picker-button"
                                     aria-label="Chọn emoji"
-                                    title="Emoji"
                                     aria-expanded={showEmoji}
-                                    onClick={() => { setShowEmoji(prev => !prev); setShowGifPicker(false); }}
-                                    className="media-picker-button "
-                                    onClick={() => setShowEmoji(prev => !prev)}
+                                    onClick={() => {
+                                        setShowEmoji(prev => !prev);
+                                        setShowGifPicker(false);
+                                    }}
                                     title={"Emoji"}
                                 >
                                     <i className="fa-regular fa-face-laugh"></i>
                                 </button>
-                                {showEmoji && <div className="emoji-picker"><EmojiPicker onEmojiClick={handleEmojiClick} previewConfig={{showPreview: false}} /></div>}
+                                {showEmoji && <div className="emoji-picker">
+                                    <EmojiPicker onEmojiClick={handleEmojiClick} previewConfig={{showPreview: false}}/>
+                                </div>}
                             </li>
-                            <li ref={gifRef} className={`footer-toolbar__item ${showGifPicker ? "footer-toolbar__item--active" : ""}`}>
-                                <button type="button" className="media-picker-button gif-picker-trigger" aria-label="Chọn GIF" title="GIF"
+                            <li ref={gifRef}
+                                className={`footer-toolbar__item ${showGifPicker ? "footer-toolbar__item--active" : ""}`}>
+                                <button type="button" className="media-picker-button gif-picker-trigger"
+                                        aria-label="Chọn GIF" title="GIF"
                                         aria-expanded={showGifPicker}
-                                        onClick={() => { setShowGifPicker(prev => !prev); setShowEmoji(false); }}>
+                                        onClick={() => {
+                                            setShowGifPicker(prev => !prev);
+                                            setShowEmoji(false);
+                                        }}>
                                     GIF
                                 </button>
-                                {showGifPicker && <GifPicker onSelect={handleGifSelect} />}
+                                {showGifPicker && <GifPicker onSelect={handleGifSelect}/>}
                             </li>
                             <li className={"footer-toolbar__item"}>
                                 <button
@@ -297,14 +303,15 @@ export default function MessageComposer({receiverName, user, conversationType}: 
                                     <s>S</s>
                                 </button>
 
-                                <label className={`rich-text-toolbar__size ${editorState.fontSize ? "active" : ""}`} title="Cỡ chữ">
+                                <label className={`rich-text-toolbar__size ${editorState.fontSize ? "active" : ""}`}
+                                       title="Cỡ chữ">
                                     <i className="fa-solid fa-text-height"></i>
                                     <select aria-label="Cỡ chữ" value={editorState.fontSize ?? ""}
-                                        onChange={(event) => {
-                                            const size = event.target.value;
-                                            if (size) editorRef.current?.setFontSize(size);
-                                            else editorRef.current?.unsetFontSize();
-                                        }}
+                                            onChange={(event) => {
+                                                const size = event.target.value;
+                                                if (size) editorRef.current?.setFontSize(size);
+                                                else editorRef.current?.unsetFontSize();
+                                            }}
                                     >
                                         <option value="">Mặc định</option>
                                         <option value="14px">Nhỏ</option>
