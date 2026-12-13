@@ -1,0 +1,180 @@
+.message-footer .footer-toolbar .footer-toolbar__list-container {
+  .expression-picker {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 0;
+    z-index: 10001;
+    display: flex;
+    flex-direction: column;
+    width: min(360px, calc(100vw - 24px));
+    height: min(440px, 70vh);
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    background: var(--color-surface-background);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    font-size: var(--font-size-small);
+
+    .gif-picker {
+      position: static;
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      max-height: none;
+      padding: 15px 10px 10px;
+      gap: 12px;
+      overflow: hidden;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+    }
+
+    .gif-picker__search-wrap {
+      height: 40px;
+      min-height: 40px;
+      padding: 0 10px;
+      border: 1px solid #f6f6f6;
+      border-radius: 8px;
+      background: #f6f6f6;
+      transition: all 0.2s ease-in-out;
+
+      &:hover {
+        border-color: #f6f6f6;
+        background: #f6f6f6;
+      }
+
+      &:focus-within {
+        border-color: #007aeb;
+        background: #f6f6f6;
+      }
+    }
+
+    .gif-picker__search-icon {
+      color: #868686;
+      font-size: 14px;
+    }
+
+    .gif-picker__search {
+      font-size: 15px;
+
+      &::placeholder {
+        color: #6b6b6b;
+      }
+    }
+
+    .gif-picker__grid {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      align-content: start;
+    }
+
+    .sticker-picker {
+      .gif-picker__grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .gif-picker__result {
+        padding: 4px;
+        border-radius: 8px;
+        background: transparent;
+        transition: background-color 120ms ease;
+
+        &:hover {
+          background: var(--color-hover);
+        }
+
+        img {
+          object-fit: contain;
+        }
+      }
+    }
+  }
+
+  .expression-picker__tabs {
+    display: grid;
+    flex: 0 0 auto;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .expression-picker__tab {
+    height: 42px;
+    padding: 0 8px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    color: var(--color-secondary-text);
+    font-size: 13px;
+    font-weight: var(--font-weight-semi-bold);
+    letter-spacing: 0.3px;
+    cursor: pointer;
+    transition: color 140ms ease, border-color 140ms ease;
+
+    &:hover {
+      color: var(--color-primary-text);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-focus);
+      outline-offset: -2px;
+    }
+  }
+
+  .expression-picker__tab--active {
+    color: var(--color-primary);
+    border-bottom-color: var(--color-primary);
+
+    &:hover {
+      color: var(--color-primary);
+    }
+  }
+
+  .expression-picker__emoji-panel {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+
+    .EmojiPickerReact {
+      width: 100% !important;
+      height: 100% !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      --epr-bg-color: var(--color-surface-background);
+      --epr-category-label-bg-color: var(--color-surface-background);
+      --epr-picker-border-color: transparent;
+    }
+
+    .EmojiPickerReact.epr-dark-theme {
+      --epr-dark-search-input-bg-color: #000000;
+      --epr-dark-search-input-bg-color-active: #000000;
+      --epr-search-border-color: #c0c0c0;
+    }
+  }
+}
+
+:root[data-theme="dark"] .message-footer .footer-toolbar .footer-toolbar__list-container .expression-picker {
+  .gif-picker__search-wrap {
+    border-color: #c0c0c0;
+    background: #000000;
+
+    &:hover,
+    &:focus-within {
+      border-color: #c0c0c0;
+      background: #000000;
+    }
+  }
+
+  .gif-picker__search-icon,
+  .gif-picker__search::placeholder {
+    color: #c0c0c0;
+  }
+}
+
+@media (max-width: 600px) {
+  .message-footer .footer-toolbar .footer-toolbar__list-container .expression-picker {
+    left: -44px;
+    width: min(340px, calc(100vw - 24px));
+  }
+}

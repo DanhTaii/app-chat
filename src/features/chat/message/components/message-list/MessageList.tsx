@@ -151,7 +151,7 @@ export default function MessageList({receiverName, user, conversationType}: Mess
                                                 const link = media ? null : getMessageLink(msg.mes);
                                                 return (
                                                     <li key={index}
-                                                        className={media ? "message-media-message" : link ? "message-link-message" : undefined}>
+                                                        className={media ? (media.isSticker ? "message-media-message message-sticker-message" : "message-media-message") : link ? "message-link-message" : undefined}>
                                                         {media ? (<MessageMedia media={media}/>) : link ?
                                                             <MessageLink link={link}/> : (
                                                                 <div

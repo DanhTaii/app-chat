@@ -17,9 +17,10 @@ export function getMessageMedia(message: string): UploadedMedia | null {
         // lay phan tu cuoi cung sau khi tach theo / , tuc cai ten file vi du monke.gif
         // lay mac dinh giphy.gif neu ko lay dc ten file
         const name = url.pathname.split("/").filter(Boolean).at(-1) || "giphy.gif";
+        const isSticker = url.hash === "#sticker";
 
         // tu url sang object UploadMedia
-        return {url: url.toString(), kind: "image", name, format: "gif", resourceType: "image"};
+        return {url: url.toString(), kind: "image", name, format: "gif", resourceType: "image", isSticker};
     } catch {
         return null;
     }
