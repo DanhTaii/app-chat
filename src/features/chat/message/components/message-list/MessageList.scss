@@ -167,6 +167,12 @@
       box-shadow: none;
     }
 
+    .receiver-msg__block .receiver-msg__list-content li.message-media-message.message-sticker-message,
+    .sender-msg__block .sender-msg__list-content li.message-media-message.message-sticker-message {
+      width: min(160px, 45%);
+      max-width: 45%;
+    }
+
     .message-media-message .msg-time {
       display: inline-flex;
       align-items: center;
@@ -220,5 +226,10 @@
   .message-list .receiver-msg__block .receiver-msg__list-content li.message-media-message,
   .message-list .sender-msg__block .sender-msg__list-content li.message-media-message {
     width: min(280px, 60%);
+  }
+
+  .message-list .receiver-msg__block .receiver-msg__list-content li.message-media-message.message-sticker-message,
+  .message-list .sender-msg__block .sender-msg__list-content li.message-media-message.message-sticker-message {
+    width: min(140px, 45%);
   }
 }

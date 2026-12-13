@@ -24,6 +24,7 @@ export interface UploadedMedia {
     name: string;
     format: string;
     resourceType?: "image" | "video" | "raw";
+    isSticker?: boolean;
 }
 
 export interface GetPeopleChatMessRequest {
