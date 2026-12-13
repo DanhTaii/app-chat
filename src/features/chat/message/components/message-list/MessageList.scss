@@ -143,8 +143,8 @@
 
     .receiver-msg__block .receiver-msg__list-content li.message-link-message,
     .sender-msg__block .sender-msg__list-content li.message-link-message {
-      width: min(420px, 60%);
-      max-width: 60%;
+      width: fit-content;
+      max-width: min(420px, 60%);
       min-width: 0;
       box-sizing: border-box;
     }
@@ -177,8 +177,8 @@
       display: flex;
       flex-direction: column;
       align-items: stretch;
-      width: min(420px, 60%);
-      max-width: 60%;
+      width: fit-content;
+      max-width: min(420px, 60%);
       padding: 0;
       border: 0;
       border-radius: 0;
@@ -186,10 +186,18 @@
       box-shadow: none;
     }
 
+    .receiver-msg__block .receiver-msg__list-content li.message-media-message {
+      align-self: flex-start;
+    }
+
+    .sender-msg__block .sender-msg__list-content li.message-media-message {
+      align-self: flex-end;
+    }
+
     .receiver-msg__block .receiver-msg__list-content li.message-media-message.message-sticker-message,
     .sender-msg__block .sender-msg__list-content li.message-media-message.message-sticker-message {
-      width: min(160px, 45%);
-      max-width: 45%;
+      width: fit-content;
+      max-width: min(160px, 45%);
     }
 
     .message-media-message .msg-time {
@@ -244,11 +252,13 @@
 @media (max-width: 600px) {
   .message-list .receiver-msg__block .receiver-msg__list-content li.message-media-message,
   .message-list .sender-msg__block .sender-msg__list-content li.message-media-message {
-    width: min(280px, 60%);
+    width: fit-content;
+    max-width: min(280px, 60%);
   }
 
   .message-list .receiver-msg__block .receiver-msg__list-content li.message-media-message.message-sticker-message,
   .message-list .sender-msg__block .sender-msg__list-content li.message-media-message.message-sticker-message {
-    width: min(140px, 45%);
+    width: fit-content;
+    max-width: min(140px, 45%);
   }
 }
