@@ -14,7 +14,8 @@ import {
 import {useNow} from "@/shared/hooks/useNow.ts";
 import {getStringInitials} from "@/shared/utils/format-string.ts";
 import {useMessageScroll} from "@/features/chat/message/hooks/useMessageScroll.ts";
-import {decodeEmoji} from "@/shared/utils/emoji.ts";
+// import {decodeEmoji} from "@/shared/utils/emoji.ts";
+import MessageContent from "@/features/chat/message/components/message-richtext/MessageContent"
 import {getMessageLink} from "@/features/chat/message/utils/getMessageLink.ts";
 import MessageLink from "@/features/chat/message/components/message-link/MessageLink.tsx";
 
@@ -149,14 +150,17 @@ export default function MessageList({receiverName, user, conversationType}: Mess
                                                 const media = getMessageMedia(msg.mes);
                                                 const link = media ? null : getMessageLink(msg.mes);
                                                 return (
-                                                    <li key={index} className={media ? "message-media-message" : link ? "message-link-message" : undefined}>
-                                                        {media ? (<MessageMedia media={media}/>) : link ? <MessageLink link={link}/> : (
-                                                            <div
-                                                                className={group.isSender ? "sender-msg__content" : "receiver-msg__content"}>
-                                                                {/*{msg.mes}*/}
-                                                                {decodeEmoji(msg.mes)}
-                                                            </div>
-                                                        )}
+                                                    <li key={index}
+                                                        className={media ? "message-media-message" : link ? "message-link-message" : undefined}>
+                                                        {media ? (<MessageMedia media={media}/>) : link ?
+                                                            <MessageLink link={link}/> : (
+                                                                <div
+                                                                    className={group.isSender ? "sender-msg__content" : "receiver-msg__content"}>
+                                                                    {/*{msg.mes}*/}
+                                                                    {/*{decodeEmoji(msg.mes)}*/}
+                                                                    <MessageContent content={msg.mes}/>
+                                                                </div>
+                                                            )}
                                                         {(media || index === group.messages.length - 1) && (
                                                             <div className={`msg-time${media ? " msg-time--media" : ""}`}
                                                                  title={formatClockTime(msg.createAt)}>

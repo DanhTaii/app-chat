@@ -25,9 +25,6 @@ export default function InfoPanel({ mediaMessages, onClose }: InfoPanelProps) {
     const selectedConversation = useAppSelector(
         (state) => state.conversation.selectedConversation
     );
-    const currentUsername = useAppSelector(
-        (state) => state.auth.user?.username || null
-    );
     const [leaving, setLeaving] = useState(false);
     const [leaveError, setLeaveError] = useState<string | null>(null);
 
@@ -74,12 +71,6 @@ export default function InfoPanel({ mediaMessages, onClose }: InfoPanelProps) {
             return conversation?.type === 1 ? conversation.user : [];
         }
     );
-
-    const grantUserRole = (name: string) => {
-        if (name === currentUsername) {
-            return t("info-panel.role.leader");
-        }
-    };
 
     // ---- xử lý chuyển đổi tab
     const handleViewAllFiles = () => {
@@ -156,7 +147,7 @@ export default function InfoPanel({ mediaMessages, onClose }: InfoPanelProps) {
                                         </div>
                                         <div className={"member-info"}>
                                             <div className="member-name">{name}</div>
-                                            <div className="member-role">{grantUserRole(name)}</div>
+                                            {/*<div className="member-role">{grantUserRole(name)}</div>*/}
                                         </div>
                                     </div>
                                 </Fragment>
