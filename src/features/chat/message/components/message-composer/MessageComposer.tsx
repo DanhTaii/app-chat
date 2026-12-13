@@ -8,7 +8,7 @@ import type {ChangeEvent} from "react";
 import {useSendMessage} from "@/features/chat/message/hooks/useSendMessage.ts";
 import {useUploadMedia} from "@/features/chat/message/hooks/useUploadMedia.ts";
 import {encodeEmoji} from "@/shared/utils/emoji.ts";
-import RichTextEditor, {type RichTextEditorHandle} from "./RichTextEditor";
+import RichTextEditor, {type RichTextEditorHandle} from "@/features/chat/message/components/message-richtext/RichTextEditor";
 import GifPicker from "@/features/chat/message/components/gif-picker/GifPicker.tsx";
 
 // @ts-ignore
@@ -84,10 +84,10 @@ export default function MessageComposer({receiverName, user, conversationType}: 
     };
 
     const handleSendMessage = async () => {
-        const content = plainMes.trim();
-        if (!content || isUploading) return;
+        if (!plainMes.trim() || isUploading) return;
 
-        const encodedContent = encodeEmoji(content);
+        // encode mes cái mes này lưu cả các loại richtext chỉ cần encode phần emoji là đưcc
+        const encodedContent = encodeEmoji(mes);
         const success = await sendMessage(encodedContent);
 
         setShowEmoji(false);

@@ -4,7 +4,6 @@
 .message-footer {
   background-color: var(--color-surface-background);
   width: 100%;
-  min-height: 120px;
   height: auto;
   flex-shrink: 0;
 
@@ -214,7 +213,7 @@
     .content {
       @include mixins.flex-layout;
       width: 100%;
-      padding: 10px;
+      padding: 20px 10px;
 
       // này là wrapper của TipTapp
       .rich-editor__content {
@@ -323,7 +322,6 @@
       }
     }
   }
-
 }
 
 .media-upload-status {
