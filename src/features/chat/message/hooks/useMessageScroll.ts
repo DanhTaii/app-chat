@@ -1,4 +1,5 @@
 import {useEffect, useLayoutEffect, useRef, useState} from "react";
+import {useAppSelector} from "@/app/store/hooks.ts";
 
 type MessageScrollProps = {
     receiverName: string;
@@ -26,15 +27,57 @@ export function useMessageScroll({receiverName, conversationType, page, setPage,
     const isRequestingRef = useRef(false);
     // lưu trạng thái xem có cuojn xống k
     const [showScrollBottom, setShowScrollBottom] = useState(false);
+    const currentUsername = useAppSelector((state) => state.auth.user?.username);
+    const latestMsgRef = useRef<any>(null);
+    const isPinnedToBottomRef = useRef(true);
+    const pinnedScrollTopRef = useRef(0);
 
     // ---------------------- XỬ LÝ TỰ ĐỘNG CUỘN XUỐNG DƯỚI
     useEffect(() => {
         const list = messageListContainerRef.current;
+        if (!list) return;
 
-        if (list && listMsg.length > 0 && page === 1) {
+        const scrollToBottom = () => {
+            if (!isPinnedToBottomRef.current) return;
             list.scrollTop = list.scrollHeight;
+            pinnedScrollTopRef.current = list.scrollTop;
+        };
+
+        const handleUserScroll = () => {
+            const distanceFromBottom = list.scrollHeight - list.scrollTop - list.clientHeight;
+            if (list.scrollTop < pinnedScrollTopRef.current - 10 && distanceFromBottom >= 100) {
+                isPinnedToBottomRef.current = false;
+            } else if (distanceFromBottom <= 40) {
+                isPinnedToBottomRef.current = true;
+            }
+            pinnedScrollTopRef.current = list.scrollTop;
+        };
+        list.addEventListener("load", scrollToBottom, true);
+        list.addEventListener("loadedmetadata", scrollToBottom, true);
+        list.addEventListener("scroll", handleUserScroll);
+        return () => {
+            list.removeEventListener("load", scrollToBottom, true);
+            list.removeEventListener("loadedmetadata", scrollToBottom, true);
+            list.removeEventListener("scroll", handleUserScroll);
+        };
+    }, []);
+
+    useEffect(() => {
+        const list = messageListContainerRef.current;
+        if (!list || listMsg.length === 0) return;
+
+        const latestMsg = listMsg[0];
+        const isInitialLoad = latestMsgRef.current === null;
+        const hasNewMessage = latestMsg !== latestMsgRef.current;
+        latestMsgRef.current = latestMsg;
+        const isOwnNewMessage = hasNewMessage && latestMsg?.name === currentUsername;
+
+        if (isInitialLoad || isOwnNewMessage || (hasNewMessage && isPinnedToBottomRef.current)) {
+            isPinnedToBottomRef.current = true;
+            list.scrollTop = list.scrollHeight;
+            pinnedScrollTopRef.current = list.scrollTop;
         }
-    }, [receiverName, conversationType, listMsg, page]);
+    }, [receiverName, conversationType, listMsg, page, currentUsername]);
 
 
     // Theo dõi trạng thái loading để chặn gửi nhiều request
