@@ -8,7 +8,7 @@ import {
 } from "@/features/chat/video-call/api/callService.ts";
 import type {CallParticipants} from "@/features/chat/video-call/api/callService.ts";
 import {useAppSelector} from "@/app/store/hooks.ts";
-import {useParams, useNavigate, useLocation} from "react-router-dom";
+import {useParams} from "react-router-dom";
 import "./VideoCall.scss"
 
 export default function VideoCall() {
