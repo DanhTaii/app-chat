@@ -78,11 +78,11 @@ export default function MessageHeader({
                         </button>
                     </li>
 
-                    <li>
-                        <div className={""}>
-                            <i className="fa-solid fa-magnifying-glass"></i>
-                        </div>
-                    </li>
+                    {/*<li>*/}
+                    {/*    <div className={""}>*/}
+                    {/*        <i className="fa-solid fa-magnifying-glass"></i>*/}
+                    {/*    </div>*/}
+                    {/*</li>*/}
 
                     <div className={"separator"}></div>
 

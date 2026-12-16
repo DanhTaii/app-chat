@@ -1,4 +1,5 @@
 import "./WaitingCall.scss";
+import {getStringInitials} from "@/shared/utils/format-string.ts";
 
 interface WaitingCallProps {
     receiver: string;
@@ -11,7 +12,9 @@ export default function WaitingCall({receiver, onCancel, isCancelDisabled}: Wait
         <div className="call-waiting-overlay">
             <div className="call-waiting-content">
                 <div className="call-avatar">
-                    <img src="/src/shared/assets/avatar.webp" alt="Avatar"/>
+                    <div className="conversation-list__avatar conversation-list__avatar--primary ">
+                        <span>{getStringInitials(receiver, 2)}</span>
+                    </div>
                 </div>
 
                 <h2>{receiver}</h2>
