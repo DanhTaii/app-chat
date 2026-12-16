@@ -4,13 +4,12 @@ import {useMediaStream} from "@/features/chat/video-call/hooks/useMediaStream.ts
 import {
     createAnswerForCallId, createIceCandidateByCallId,
     createOfferForCallId, getCallParticipants, listenAnswerByCallId, listenIceCandidateByCallId,
-    listenOfferByCallId
+    listenOfferByCallId, endCall, listenCallStatus
 } from "@/features/chat/video-call/api/callService.ts";
 import type {CallParticipants} from "@/features/chat/video-call/api/callService.ts";
 import {useAppSelector} from "@/app/store/hooks.ts";
 import {useParams} from "react-router-dom";
 import "./VideoCall.scss"
-// import {useParams} from "react-router-dom";
 
 export default function VideoCall() {
     const {callId} = useParams();
@@ -95,6 +94,64 @@ export default function VideoCall() {
 
         setIsMicOn((prev) => !prev);
     };
+
+    // xóa casc kết nối liên quan cuộc gọi khi bấm hủy cuộc gọi
+    const cleanUpCall = () => {
+        // Đóng kết nối WebRTC
+        peerConnectionRef.current?.close();
+        peerConnectionRef.current = null;
+
+        // Tắt camera và microphone
+        currentMediaStream?.getTracks().forEach((track) => {
+            track.stop();
+        });
+
+        // Xóa video đang hiển thị
+        if (currentVideoRef.current) {
+            currentVideoRef.current.srcObject = null;
+        }
+
+        if (remoteVideoRef.current) {
+            remoteVideoRef.current.srcObject = null;
+        }
+
+        // tắt lkuoon tab trình duyệt
+        window.close()
+    }
+
+    // xử lý hủy cuộc gọi
+    const handleEnd = async () => {
+        if (!callId) return;
+
+        try {
+            // Cập nhật trạng thái Firebase
+            await endCall(callId);
+
+        } catch (error) {
+            console.error("Lỗi kết thúc cuộc gọi:", error);
+
+        } finally {
+            cleanUpCall();
+        }
+    }
+
+    // hủy cuộc gọi khi 1 bên hủy cuộc gọi
+    useEffect(() => {
+        if (!callId) return;
+
+        const unsubscribe = listenCallStatus(
+            callId,
+            (status) => {
+                if (status === "ended") {
+                    cleanUpCall();
+                }
+            }
+        )
+
+        return () => {
+            unsubscribe();
+        };
+    }, [callId]);
 
     useEffect(() => {
         if (currentVideoRef.current && currentMediaStream) {
@@ -410,6 +467,10 @@ export default function VideoCall() {
 
                 <button onClick={toggleMic}>
                     {isMicOn ? "Tắt microphone" : "Bật microphone"}
+                </button>
+
+                <button onClick={handleEnd}>
+                    Hủy cuộc gọi
                 </button>
             </div>
         </div>

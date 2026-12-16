@@ -102,6 +102,16 @@ export const cancelCall = async (callId: string | null) => {
     )
 }
 
+export const endCall = async (callId: string) => {
+    await update(
+        ref(database, `calls/${callId}`),
+        {
+            status: "ended",
+            endedAt: Date.now()
+        }
+    );
+};
+
 export const listenCallStatus = (
     callId: string,
     callback: (status: string | null) => void
